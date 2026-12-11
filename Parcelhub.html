@@ -21,22 +21,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
 
-/* Hide scrollbars on Chrome, Edge, Safari, iOS, and Android */
+/* Hide scrollbars inside Android WebView and browsers */
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
-.parcel-list::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
+.parcel-list::-webkit-scrollbar,
+.embed-box::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
 }
 
-/* Hide scrollbars on Firefox and older Edge */
 html,
 body,
-.parcel-list {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  -webkit-overflow-scrolling: touch;
+.parcel-list,
+.embed-box {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  overscroll-behavior: none;
 }
     :root {
       --glass-bg: rgba(15, 23, 42, 0.72);
@@ -1349,7 +1351,7 @@ body,
     </section>
 <footer class="site-footer">
       <p>&copy; 2026 CrispinJr Cobelo</p>
-      <p>Developed by <a class="brand-highlight" href="https://www.facebook.com/crispinjr.cobelo" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">CrispBa1</a></p>
+      <p>Developed by <a class="brand-highlight" href="https://www.facebook.com/crispinjr.cobelo" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">CrispBa2</a></p>
     </footer>
 
   </main>
