@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CB - Parcel Hub</title>
+    <link rel="icon" type="image/x-icon" href="faviconhub.ico?v=1">
+    <link rel="icon" type="image/png" sizes="32x32" href="faviconhub.ico">
+    <link rel="apple-touch-icon" href="faviconhub.ico">
+
+    <!-- Open Graph / Social Link Preview -->
+    <meta property="og:title" content="Parcel Hub PH | All-in-One Courier Tracker" />
+    <meta property="og:description" content="Track SPX Express, Flash Express, J&T Express, and Ninja Van parcels in one clean, dark-mode dashboard." />
+    <meta property="og:image" content="https://crispba.github.io/crispinjr-official-websites/phhub-view.png" />
+    <meta property="og:type" content="website" />
+
+    <!-- Mobile Browser Theme Color (matches your dark slate/navy background) -->
+    <meta name="theme-color" content="#090d16">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --glass-bg: rgba(15, 23, 42, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --card-item-bg: rgba(255, 255, 255, 0.05);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --mouse-x: 50%;
+      --mouse-y: 30%;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+.count-pill.ph-ripple-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ph-cloth {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 24px;
+  height: 12px;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transform-origin: left center;
+  animation: phFlutter 1.4s ease-in-out infinite;
+}
+
+.ph-cloth svg {
+  display: block;
+  width: 24px;
+  height: 12px;
+}
+
+/* Moving wind highlight & crest shadow across the flag */
+.ph-cloth::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.18) 0%,
+    rgba(255, 255, 255, 0.28) 25%,
+    rgba(0, 0, 0, 0.22) 50%,
+    rgba(255, 255, 255, 0.22) 75%,
+    rgba(0, 0, 0, 0.15) 100%
+  );
+  background-size: 200% 100%;
+  animation: phWindPass 1.4s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes phFlutter {
+  0%, 100% {
+    transform: translateY(0px) skewY(0deg) scaleX(1);
+  }
+  25% {
+    transform: translateY(-1px) skewY(-3deg) scaleX(0.98);
+  }
+  50% {
+    transform: translateY(0.5px) skewY(2deg) scaleX(1);
+  }
+  75% {
+    transform: translateY(1px) skewY(-2deg) scaleX(0.99);
+  }
+}
+
+@keyframes phWindPass {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 200% 0%;
+  }
+}
+
+.count-pill.ph-ripple-pill a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.count-pill.ph-ripple-pill a:hover {
+  text-decoration: underline;
+}
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: clamp(18px, 4vw, 44px) 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: linear-gradient(-45deg, #090d16, #17153b, #082f49, #0f3d3e);
+      background-size: 400% 400%;
+      animation: gradientShift 16s ease infinite;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Interactive cursor spotlight */
+    .cursor-spotlight {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(
+        600px circle at var(--mouse-x) var(--mouse-y),
+        rgba(56, 189, 248, 0.16),
+        rgba(238, 77, 45, 0.06) 40%,
+        transparent 75%
+      );
+      transition: background 0.08s ease-out;
+    }
+
+    /* Subtle grid overlay */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(ellipse at center, black 45%, transparent 90%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 45%, transparent 90%);
+    }
+
+    /* Floating parallax geometric shapes */
+    .shapes-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .geo-shape {
+      position: absolute;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(4px);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .shape-1 {
+      width: 110px;
+      height: 110px;
+      border-radius: 28px;
+      top: 10%;
+      left: 7%;
+      background: linear-gradient(135deg, rgba(238, 77, 45, 0.18), transparent);
+      animation: spinSlow 24s linear infinite;
+    }
+
+    .shape-2 {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      top: 62%;
+      right: 6%;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), transparent);
+      animation: floatBob 9s ease-in-out infinite alternate;
+    }
+
+    .shape-3 {
+      width: 74px;
+      height: 74px;
+      border-radius: 18px;
+      bottom: 14%;
+      left: 11%;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), transparent);
+      transform: rotate(25deg);
+      animation: floatBob 7s ease-in-out infinite alternate-reverse;
+    }
+
+    .shape-4 {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      top: 16%;
+      right: 13%;
+      border-style: dashed;
+      border-color: rgba(251, 191, 36, 0.25);
+      animation: spinSlow 30s linear infinite reverse;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes floatBob {
+      0% { transform: translateY(0px) scale(1); }
+      100% { transform: translateY(-22px) scale(1.06); }
+    }
+
+    @keyframes slideUpFade {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes shimmerText {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: clamp(20px, 4vw, 30px);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.42);
+      animation: slideUpFade 0.55s ease-out both;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.3s ease;
+    }
+
+    /* Interactive pointer border glow */
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: radial-gradient(
+        350px circle at var(--card-x, 50%) var(--card-y, 0%),
+        rgba(56, 189, 248, 0.45),
+        transparent 70%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    header {
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(238, 77, 45, 0.22));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .brand-icon-wrap:hover {
+      transform: rotate(-8deg) scale(1.08);
+    }
+
+    .brand-icon-wrap::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 17px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      animation: pulseRing 2.6s infinite;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      background: linear-gradient(90deg, #ffffff, #38bdf8, #fb923c, #34d399, #ffffff);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerText 6s linear infinite;
+      transition: letter-spacing 0.3s ease;
+      cursor: default;
+    }
+
+    h1:hover {
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 3px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 196px;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-row-bottom {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      color: #64748b;
+      pointer-events: none;
+      display: flex;
+      transition: color 0.25s, transform 0.25s;
+    }
+
+    .input-wrap:focus-within .input-icon {
+      color: var(--accent);
+      transform: scale(1.1);
+    }
+
+    /* Courier Select with Live Logo Preview */
+    .courier-select-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .courier-preview-badge {
+      position: absolute;
+      left: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .courier-select-wrap:hover .courier-preview-badge {
+      transform: scale(1.06);
+    }
+
+    .courier-select-wrap select {
+      padding-left: 46px;
+      padding-right: 30px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .select-chevron {
+      position: absolute;
+      right: 11px;
+      color: #94a3b8;
+      pointer-events: none;
+      display: flex;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(9, 13, 22, 0.72);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.94rem;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+
+    .input-wrap input {
+      padding-left: 38px;
+    }
+
+    input::placeholder {
+      color: #64748b;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: rgba(15, 23, 42, 0.9);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+    }
+
+    .btn-add {
+      padding: 12px 20px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: white;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-add:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.45);
+      filter: brightness(1.1);
+    }
+
+    .btn-add:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .feedback-msg {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: #fca5a5;
+      min-height: 18px;
+    }
+
+    .feedback-msg.ok {
+      color: #6ee7b7;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .list-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .list-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .count-pill {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #7dd3fc;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .parcel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .item {
+      background: var(--card-item-bg);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      animation: slideUpFade 0.35s ease-out both;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    .item:hover {
+      transform: translateY(-3px) scale(1.006);
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    /* Prominent 48x48 Courier Emblem Logo on each Saved Shipment card */
+    .courier-logo-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .item:hover .courier-logo-box {
+      transform: scale(1.06) rotate(-2deg);
+    }
+
+    .item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge-mini-icon {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .spx { background: linear-gradient(135deg, #ee4d2d, #c23616); }
+    .flash { background: linear-gradient(135deg, #fbbf24, #d97706); color: #111827; }
+    .jt { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .ninjavan { background: linear-gradient(135deg, #e11d48, #9f1239); }
+
+    .status-toggle {
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      transition: transform 0.18s, filter 0.18s, background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-toggle:not(:disabled):hover {
+      transform: scale(1.04);
+      filter: brightness(1.12);
+    }
+
+    .status-toggle:disabled {
+      cursor: not-allowed;
+      opacity: 0.72;
+    }
+
+    .chances-tag {
+      font-size: 0.68rem;
+      opacity: 0.88;
+      padding-left: 6px;
+      margin-left: 2px;
+      border-left: 1px solid currentColor;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .status-to-ship {
+      background: rgba(251, 191, 36, 0.15);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .status-in-transit {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .status-delivered {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.2s;
+    }
+
+    .item:hover .item-title {
+      color: #ffffff;
+    }
+
+    .item-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      word-break: break-all;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .btn-action {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.18s, background 0.18s, filter 0.18s;
+    }
+
+    .btn-action:hover {
+      transform: translateY(-1px) scale(1.03);
+      filter: brightness(1.1);
+    }
+
+    .btn-copy {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-embed {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+    }
+
+    .btn-direct {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 8px 9px;
+    }
+
+    .btn-del {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.24);
+      padding: 8px 9px;
+    }
+
+    .embed-box {
+      border-radius: 15px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(9, 13, 22, 0.85);
+    }
+
+    .embed-frame {
+      width: 100%;
+      min-height: 360px;
+      border: 0;
+      display: block;
+    }
+
+    .embed-active-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .embed-active-label strong {
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 14px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-state svg {
+      opacity: 0.5;
+      animation: floatBob 3.5s ease-in-out infinite alternate;
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid,
+      .form-row-bottom {
+        grid-template-columns: 1fr;
+      }
+
+      .item {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .actions {
+        justify-content: flex-end;
+        padding-top: 9px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .btn-embed {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+/* Mobile Medium & below (<= 425px, e.g., 375px - 414px) */
+    @media (max-width: 425px) {
+      body {
+        padding: 12px 10px;
+      }
+
+      .container {
+        gap: 14px;
+      }
+
+      .glass-card {
+        padding: 14px;
+        border-radius: 18px;
+      }
+
+      header {
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .brand-icon-wrap {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+      }
+
+      .item {
+        padding: 12px;
+        border-radius: 14px;
+        gap: 10px;
+      }
+
+      .item-left {
+        gap: 10px;
+      }
+
+      .courier-logo-box {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+      }
+
+      .top-meta {
+        gap: 6px;
+      }
+
+      .status-toggle {
+        font-size: 0.7rem;
+        padding: 3px 8px;
+      }
+
+      .item-title {
+        font-size: 0.92rem;
+      }
+
+      .item-code {
+        font-size: 0.76rem;
+      }
+
+      .actions {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 6px;
+        padding-top: 8px;
+      }
+
+      .btn-action {
+        padding: 7px 9px;
+        font-size: 0.75rem;
+        border-radius: 9px;
+        white-space: nowrap;
+      }
+
+      .btn-embed {
+        flex: 1 1 auto;
+      }
+
+      .embed-frame {
+        min-height: 290px;
+      }
+    }
+
+    /* Mobile Small (<= 360px, e.g., 320px - 360px) */
+    @media (max-width: 360px) {
+      body {
+        padding: 10px 8px;
+      }
+
+      .glass-card {
+        padding: 12px;
+        border-radius: 16px;
+      }
+
+      .courier-logo-box {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+      }
+
+      .btn-action {
+        padding: 6px 8px;
+        font-size: 0.72rem;
+      }
+
+      .btn-direct,
+      .btn-del {
+        padding: 6px 8px;
+      }
+
+      .embed-frame {
+        min-height: 250px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor-spotlight"></div>
+  <div class="bg-grid"></div>
+  <div class="shapes-layer" aria-hidden="true">
+    <div class="geo-shape shape-1" data-speed="0.035"></div>
+    <div class="geo-shape shape-2" data-speed="-0.025"></div>
+    <div class="geo-shape shape-3" data-speed="0.045"></div>
+    <div class="geo-shape shape-4" data-speed="-0.04"></div>
+  </div>
+
+  <main class="container">
+    <!-- Add Parcel Card -->
+    <section class="glass-card interactive-card">
+      <header>
+        <div class="brand-icon-wrap" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="url(#brandGrad)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <defs>
+              <linearGradient id="brandGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38bdf8"/>
+                <stop offset="1" stop-color="#fb923c"/>
+              </linearGradient>
+            </defs>
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+            <path d="m3.3 7 8.7 5 8.7-5"/>
+            <path d="M12 22V12"/>
+            <path d="m7.5 4.27 9 5.15"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Parcel Hub</h1>
+          <p class="subtitle">Track SPX, Flash, J&amp;T, and Ninja Van shipments in one dashboard.</p>
+        </div>
+      </header>
+
+      <div class="form-grid">
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/>
+              <path d="M7 7h.01"/>
+            </svg>
+          </span>
+          <input type="text" id="labelInput" placeholder="Parcel name (e.g., Mechanical Keyboard)">
+        </div>
+
+        <!-- Courier Selector with Live Logo Preview -->
+        <div class="courier-select-wrap">
+          <div class="courier-preview-badge" id="courierPreviewBadge" aria-hidden="true"></div>
+          <select id="courierSelect" aria-label="Select Courier">
+            <option value="spx">SPX Express</option>
+            <option value="flash">Flash Express</option>
+            <option value="jt">J&amp;T Express</option>
+            <option value="ninjavan">Ninja Van</option>
+          </select>
+          <span class="select-chevron" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="form-row-bottom">
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 5v14"/><path d="M8 5v14"/><path d="M12 5v14"/><path d="M17 5v14"/><path d="M21 5v14"/>
+            </svg>
+          </span>
+          <input type="text" id="trackingInput" placeholder="Tracking number...">
+        </div>
+        <button type="button" class="btn-add" id="addParcelBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14"/><path d="M5 12h14"/>
+          </svg>
+          <span>Add Parcel</span>
+        </button>
+      </div>
+      <div class="feedback-msg" id="feedbackMsg" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- Saved Shipments Card -->
+    <section class="glass-card interactive-card" style="animation-delay: 0.1s;">
+      <div class="list-header">
+        <div class="list-title-group">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+            <path d="M15 18H9"/>
+            <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+            <circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>
+          </svg>
+          <h2>Saved Shipments</h2>
+        </div>
+        <span class="count-pill" id="parcelCount">0 active</span>
+      </div>
+      <div class="parcel-list" id="parcelList"></div>
+    </section>
+
+    <!-- Embedded Live Tracker Card -->
+    <section class="glass-card interactive-card" id="embedSection" style="animation-delay: 0.18s;">
+      <div class="list-header">
+        <div class="list-title-group">
+<svg
+  width="18"
+  height="18"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#34d399"
+  strokeWidth="2"
+  strokeLinecap="round"
+  strokeLinejoin="round"
+>
+  <path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14" />
+  <polyline points="3.29 7 12 12 20.71 7" />
+  <line x1="12" y1="22" x2="12" y2="12" />
+  <path d="M18.5 13a2.5 2.5 0 0 1 2.5 2.5c0 2-2.5 4.5-2.5 4.5S16 17.5 16 15.5a2.5 2.5 0 0 1 2.5-2.5Z" />
+</svg>
+          <h2>Parcel Hub Live Tracker</h2>
+        </div>
+<span class="count-pill ph-ripple-pill">
+  <span class="ph-cloth" aria-label="Animated Philippine Flag">
+    <span class="ph-slice">
+      <svg viewBox="0 0 900 450" width="24" height="12">
+        <rect width="900" height="225" fill="#0038A8"></rect>
+        <rect y="225" width="900" height="225" fill="#CE1126"></rect>
+        <polygon points="0,0 389.7,225 0,450" fill="#FFFFFF"></polygon>
+        <circle cx="145" cy="225" r="42" fill="#FCD116"></circle>
+        <g stroke="#FCD116" stroke-width="14" stroke-linecap="round">
+          <line x1="145" y1="150" x2="145" y2="300"></line>
+          <line x1="70" y1="225" x2="220" y2="225"></line>
+          <line x1="92" y1="172" x2="198" y2="278"></line>
+          <line x1="198" y1="172" x2="92" y2="278"></line>
+        </g>
+        <circle cx="38" cy="55" r="14" fill="#FCD116"></circle>
+        <circle cx="38" cy="395" r="14" fill="#FCD116"></circle>
+        <circle cx="330" cy="225" r="14" fill="#FCD116"></circle>
+      </svg>
+    </span>
+  </span>
+</span>
+      </div>
+      <p class="embed-active-label" id="embedStatusText">
+        Click <strong>Track Here</strong> on any shipment above to load its tracking number into the embedded widget.
+      </p>
+      <div class="embed-box">
+        <iframe
+          id="parcelsEmbedFrame"
+          class="embed-frame"
+          src="https://parcelsapp.com/widget?theme=dark&accent=%2338bdf8"
+          title="Embedded Parcel Tracking Widget"
+        ></iframe>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Custom high-contrast inline SVG brand logos for each courier (48x48 scalable viewBox)
+    const COURIER_LOGOS = {
+      spx: `
+        <svg viewBox="0 0 48 48" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SPX Express Logo">
+          <defs>
+            <linearGradient id="spxBgGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ff5722"/>
+              <stop offset="55%" stop-color="#ee4d2d"/>
+              <stop offset="100%" stop-color="#b91c1c"/>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="12" fill="url(#spxBgGrad)"/>
+          <circle cx="24" cy="24" r="19" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.3"/>
+          <path d="M9 28.5C15.5 26 31 25.5 39 27.5" stroke="rgba(255,255,255,0.35)" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+          <text x="24" y="25.5" text-anchor="middle" fill="#ffffff" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="900" font-style="italic" font-size="14.5" letter-spacing="-0.5">SPX</text>
+          <text x="24" y="34.5" text-anchor="middle" fill="#ffedd5" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="700" font-style="italic" font-size="6.4" letter-spacing="0.4">Express</text>
+        </svg>
+      `,
+      jt: `
+        <svg viewBox="0 0 48 48" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="J&T Express Logo">
+          <defs>
+            <linearGradient id="jtBgGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ef4444"/>
+              <stop offset="100%" stop-color="#991b1b"/>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="12" fill="url(#jtBgGrad)"/>
+          <path d="M5 12H43L40 36H8L5 12Z" fill="rgba(0,0,0,0.14)"/>
+          <text x="24" y="25.5" text-anchor="middle" fill="#ffffff" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="900" font-style="italic" font-size="15.5" letter-spacing="-0.4">J&amp;T</text>
+          <rect x="9" y="29" width="30" height="8" rx="2.5" fill="#ffffff"/>
+          <text x="24" y="34.8" text-anchor="middle" fill="#dc2626" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800" font-size="5.6" letter-spacing="0.7">EXPRESS</text>
+        </svg>
+      `,
+      flash: `
+        <svg viewBox="0 0 48 48" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flash Express Logo">
+          <defs>
+            <linearGradient id="flashBgGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fde047"/>
+              <stop offset="55%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="12" fill="url(#flashBgGrad)"/>
+          <!-- Dynamic lightning bolt swoosh -->
+          <path d="M27.5 6L15 24.5H23.5L20 42L34 22.5H25L27.5 6Z" fill="rgba(255,255,255,0.48)"/>
+          <text x="24" y="26.5" text-anchor="middle" fill="#111827" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="900" font-style="italic" font-size="11.5" letter-spacing="-0.3">FLASH</text>
+          <rect x="10" y="30" width="28" height="7" rx="2" fill="#111827"/>
+          <text x="24" y="35.1" text-anchor="middle" fill="#fbbf24" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800" font-size="5.1" letter-spacing="0.8">EXPRESS</text>
+        </svg>
+      `,
+      ninjavan: `
+        <svg viewBox="0 0 48 48" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ninja Van Logo">
+          <defs>
+            <linearGradient id="ninjaBgGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#e11d48"/>
+              <stop offset="65%" stop-color="#be123c"/>
+              <stop offset="100%" stop-color="#18181b"/>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="12" fill="url(#ninjaBgGrad)"/>
+          <!-- Stylized Ninja Headband & Mask Emblem -->
+          <circle cx="24" cy="17.5" r="8.5" fill="#18181b" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+          <rect x="16.5" y="14.5" width="15" height="4.6" rx="2.3" fill="#fde68a"/>
+          <circle cx="20.8" cy="16.8" r="1.35" fill="#18181b"/>
+          <circle cx="27.2" cy="16.8" r="1.35" fill="#18181b"/>
+          <!-- Headband tail & shuriken accent -->
+          <path d="M31.5 14L37 11.5L35.5 15L38.5 17L32 17.5Z" fill="#ffffff"/>
+          <text x="24" y="34.5" text-anchor="middle" fill="#ffffff" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="900" font-size="10.2" letter-spacing="-0.2">ninja</text>
+          <text x="24" y="41.2" text-anchor="middle" fill="#fecdd3" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="700" font-size="5.6" letter-spacing="1.2">VAN</text>
+        </svg>
+      `
+    };
+
+    const ICONS = {
+      box: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
+      truck: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>`,
+      checkCircle: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>`,
+      lock: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+      copy: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
+      check: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+      radar: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>`,
+      external: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>`,
+      trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
+      emptyBox: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`
+    };
+
+    // Cursor spotlight & floating parallax shapes
+    const shapes = document.querySelectorAll('.geo-shape');
+    window.addEventListener('pointermove', (e) => {
+      const xPct = (e.clientX / window.innerWidth) * 100;
+      const yPct = (e.clientY / window.innerHeight) * 100;
+      document.documentElement.style.setProperty('--mouse-x', `${xPct}%`);
+      document.documentElement.style.setProperty('--mouse-y', `${yPct}%`);
+
+      const offsetX = e.clientX - window.innerWidth / 2;
+      const offsetY = e.clientY - window.innerHeight / 2;
+
+      shapes.forEach((shape) => {
+        const speed = parseFloat(shape.dataset.speed || 0.03);
+        shape.style.transform = `translate(${offsetX * speed}px, ${offsetY * speed}px)`;
+      });
+    });
+
+    // Card border pointer glow
+    document.querySelectorAll('.interactive-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--card-x', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--card-y', `${e.clientY - rect.top}px`);
+      });
+    });
+
+    const MAX_STATUS_CHANGES = 3;
+    const STATUS_ORDER = ['to-ship', 'in-transit', 'delivered'];
+    const STATUS_META = {
+      'to-ship': { label: 'To Ship', icon: ICONS.box, className: 'status-to-ship' },
+      'in-transit': { label: 'In Transit', icon: ICONS.truck, className: 'status-in-transit' },
+      'delivered': { label: 'Delivered', icon: ICONS.checkCircle, className: 'status-delivered' }
+    };
+
+    let memoryFallback = [];
+
+    function loadParcels() {
+      try {
+        const raw = localStorage.getItem('myParcels');
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(parsed)) return memoryFallback;
+        return parsed.map(p => ({
+          ...p,
+          status: p.status || (p.delivered ? 'delivered' : 'to-ship'),
+          changesUsed: typeof p.changesUsed === 'number' ? p.changesUsed : 0
+        }));
+      } catch {
+        return memoryFallback;
+      }
+    }
+
+    function saveParcels(list) {
+      memoryFallback = list;
+      try {
+        localStorage.setItem('myParcels', JSON.stringify(list));
+      } catch {
+        // Fallback already stored in memory
+      }
+    }
+
+    let parcels = loadParcels();
+
+    const courierMeta = {
+      spx: { badge: 'SPX', defaultLabel: 'Shopee / SPX Express' },
+      flash: { badge: 'FLASH', defaultLabel: 'Flash Express' },
+      jt: { badge: 'J&T', defaultLabel: 'J&T Express' },
+      ninjavan: { badge: 'NINJA VAN', defaultLabel: 'Ninja Van' }
+    };
+
+    const labelInput = document.getElementById('labelInput');
+    const courierSelect = document.getElementById('courierSelect');
+    const courierPreviewBadge = document.getElementById('courierPreviewBadge');
+    const trackingInput = document.getElementById('trackingInput');
+    const addParcelBtn = document.getElementById('addParcelBtn');
+    const feedbackMsg = document.getElementById('feedbackMsg');
+    const parcelList = document.getElementById('parcelList');
+
+    // Sync live courier logo preview inside the dropdown wrapper
+    function updateCourierPreview() {
+      const selected = courierSelect.value;
+      courierPreviewBadge.innerHTML = COURIER_LOGOS[selected] || COURIER_LOGOS.spx;
+    }
+
+    courierSelect.addEventListener('change', updateCourierPreview);
+    updateCourierPreview();
+
+    function setFeedback(text, isOk = false) {
+      feedbackMsg.textContent = text;
+      feedbackMsg.className = isOk ? 'feedback-msg ok' : 'feedback-msg';
+    }
+
+    // Auto-detect courier prefix while typing tracking number
+    trackingInput.addEventListener('input', (e) => {
+      setFeedback('');
+      const val = e.target.value.trim().toUpperCase();
+      if (val.startsWith('SPEPH') || val.startsWith('PH') || val.startsWith('SPX')) {
+        courierSelect.value = 'spx';
+      } else if (val.startsWith('NV') || val.startsWith('NLPH')) {
+        courierSelect.value = 'ninjavan';
+      } else if (val.startsWith('FE')) {
+        courierSelect.value = 'flash';
+      } else if (val.startsWith('JT') || (/^\d+$/.test(val) && val.length >= 10)) {
+        courierSelect.value = 'jt';
+      }
+      updateCourierPreview();
+    });
+
+    trackingInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addParcel();
+      }
+    });
+
+    labelInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addParcel();
+      }
+    });
+
+    addParcelBtn.addEventListener('click', addParcel);
+
+    function getTrackingUrl(courier, num) {
+      const code = encodeURIComponent(num);
+      if (courier === 'spx') return `https://spx.ph/track?${code}`;
+      if (courier === 'flash') return `https://www.flashexpress.ph/fle/tracking?se=${code}`;
+      if (courier === 'jt') return `https://www.jtexpress.ph/trajectoryQuery?waybillNo=${code}`;
+      if (courier === 'ninjavan') return `https://www.ninjavan.co/en-ph/tracking?id=${code}`;
+      return '#';
+    }
+
+    function trackInEmbed(num, label, courier = 'spx') {
+      const frame = document.getElementById('parcelsEmbedFrame');
+      const statusText = document.getElementById('embedStatusText');
+      const encoded = encodeURIComponent(num);
+
+      frame.src = `https://parcelsapp.com/widget?theme=dark&accent=%2338bdf8&trackingNumber=${encoded}&autoTrack=1`;
+      statusText.textContent = '';
+
+      const prefix = document.createTextNode('Tracking ');
+      const strong = document.createElement('strong');
+      strong.textContent = num;
+      const middle = document.createTextNode(` (${label}) in widget — `);
+
+      const fallbackLink = document.createElement('a');
+      fallbackLink.href = getTrackingUrl(courier, num);
+      fallbackLink.target = '_blank';
+      fallbackLink.rel = 'noopener noreferrer';
+      fallbackLink.textContent = 'open courier page';
+      fallbackLink.style.color = '#38bdf8';
+
+      statusText.append(prefix, strong, middle, fallbackLink);
+      document.getElementById('embedSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function addParcel() {
+      const courier = courierSelect.value;
+      const rawLabel = labelInput.value.trim();
+      const label = rawLabel || courierMeta[courier].defaultLabel;
+      const number = trackingInput.value.trim().toUpperCase();
+
+      if (!number) {
+        setFeedback('Please enter a tracking number before clicking Add Parcel.', false);
+        trackingInput.focus();
+        return;
+      }
+
+      parcels.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        label,
+        courier,
+        number,
+        status: 'to-ship',
+        changesUsed: 0
+      });
+
+      saveParcels(parcels);
+      renderParcels();
+      labelInput.value = '';
+      trackingInput.value = '';
+      setFeedback(`Added "${number}" (${label}).`, true);
+      trackingInput.focus();
+    }
+
+    function cycleStatus(id) {
+      parcels = parcels.map(p => {
+        if (p.id !== id) return p;
+        const used = p.changesUsed || 0;
+        if (used >= MAX_STATUS_CHANGES) return p;
+
+        const current = STATUS_ORDER.includes(p.status) ? p.status : 'to-ship';
+        const nextStatus = STATUS_ORDER[(STATUS_ORDER.indexOf(current) + 1) % STATUS_ORDER.length];
+        return {
+          ...p,
+          status: nextStatus,
+          changesUsed: used + 1
+        };
+      });
+      saveParcels(parcels);
+      renderParcels();
+    }
+
+    function deleteParcel(id) {
+      parcels = parcels.filter(p => p.id !== id);
+      saveParcels(parcels);
+      renderParcels();
+    }
+
+    function copyToClipboard(code, onDone) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(code).then(onDone).catch(() => fallbackCopy(code, onDone));
+      } else {
+        fallbackCopy(code, onDone);
+      }
+    }
+
+    function fallbackCopy(code, onDone) {
+      const temp = document.createElement('textarea');
+      temp.value = code;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+      } catch {
+        // Ignore copy failure
+      }
+      document.body.removeChild(temp);
+      onDone();
+    }
+
+    parcelList.addEventListener('click', (e) => {
+      const actionEl = e.target.closest('[data-action]');
+      if (!actionEl) return;
+
+      const id = Number(actionEl.dataset.id);
+      const parcel = parcels.find(p => p.id === id);
+      if (!parcel) return;
+
+      const action = actionEl.dataset.action;
+      if (action === 'status') {
+        cycleStatus(id);
+      } else if (action === 'copy') {
+        copyToClipboard(parcel.number, () => {
+          actionEl.innerHTML = `${ICONS.check}<span>Copied</span>`;
+          setTimeout(() => {
+            actionEl.innerHTML = `${ICONS.copy}<span>Copy</span>`;
+          }, 1200);
+        });
+      } else if (action === 'embed') {
+        trackInEmbed(parcel.number, parcel.label, parcel.courier);
+      } else if (action === 'delete') {
+        deleteParcel(id);
+      }
+    });
+
+    function renderParcels() {
+      const countPill = document.getElementById('parcelCount');
+      const activeCount = parcels.filter(p => p.status !== 'delivered').length;
+      countPill.textContent = `${activeCount} active`;
+
+      parcelList.innerHTML = '';
+
+      if (parcels.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.innerHTML = `${ICONS.emptyBox}<div>No parcels saved yet. Enter a tracking number above to start.</div>`;
+        parcelList.appendChild(empty);
+        return;
+      }
+
+      parcels.forEach((p, index) => {
+        const st = STATUS_META[p.status] || STATUS_META['to-ship'];
+        const used = p.changesUsed || 0;
+        const remaining = Math.max(0, MAX_STATUS_CHANGES - used);
+        const isLocked = remaining === 0;
+        const logoSvg = COURIER_LOGOS[p.courier] || COURIER_LOGOS.spx;
+
+        const item = document.createElement('div');
+        item.className = 'item';
+        item.style.animationDelay = `${index * 0.04}s`;
+
+        // Left group: Prominent 48x48 Courier Logo + Shipment Info
+        const itemLeft = document.createElement('div');
+        itemLeft.className = 'item-left';
+
+        const logoBox = document.createElement('div');
+        logoBox.className = 'courier-logo-box';
+        logoBox.innerHTML = logoSvg;
+
+        const info = document.createElement('div');
+        info.className = 'item-info';
+
+        const topMeta = document.createElement('div');
+        topMeta.className = 'top-meta';
+
+        const badge = document.createElement('span');
+        badge.className = `badge ${p.courier}`;
+        badge.innerHTML = `
+          <span class="badge-mini-icon">${logoSvg}</span>
+          <span>${courierMeta[p.courier]?.badge || p.courier.toUpperCase()}</span>
+        `;
+
+        const statusBtn = document.createElement('button');
+        statusBtn.type = 'button';
+        statusBtn.dataset.action = 'status';
+        statusBtn.dataset.id = String(p.id);
+        statusBtn.className = `status-toggle ${st.className}`;
+        statusBtn.disabled = isLocked;
+        statusBtn.title = isLocked
+          ? 'Status locked (3/3 changes used)'
+          : `Click to change status (${remaining} of ${MAX_STATUS_CHANGES} chances left)`;
+        statusBtn.innerHTML = `
+          ${st.icon}
+          <span>${st.label}</span>
+          <span class="chances-tag">${isLocked ? `${ICONS.lock} Locked` : `${remaining}/${MAX_STATUS_CHANGES}`}</span>
+        `;
+
+        topMeta.append(badge, statusBtn);
+
+        const titleDiv = document.createElement('div');
+        titleDiv.className = 'item-title';
+        titleDiv.textContent = p.label;
+
+        const codeDiv = document.createElement('div');
+        codeDiv.className = 'item-code';
+        codeDiv.textContent = p.number;
+
+        info.append(topMeta, titleDiv, codeDiv);
+        itemLeft.append(logoBox, info);
+
+        // Right group: Action Buttons
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.dataset.action = 'copy';
+        copyBtn.dataset.id = String(p.id);
+        copyBtn.className = 'btn-action btn-copy';
+        copyBtn.innerHTML = `${ICONS.copy}<span>Copy</span>`;
+
+        const embedBtn = document.createElement('button');
+        embedBtn.type = 'button';
+        embedBtn.dataset.action = 'embed';
+        embedBtn.dataset.id = String(p.id);
+        embedBtn.className = 'btn-action btn-embed';
+        embedBtn.innerHTML = `${ICONS.radar}<span>Track Here</span>`;
+
+        const directLink = document.createElement('a');
+        directLink.className = 'btn-action btn-direct';
+        directLink.href = getTrackingUrl(p.courier, p.number);
+        directLink.target = '_blank';
+        directLink.rel = 'noopener noreferrer';
+        directLink.title = 'Open official courier site';
+        directLink.innerHTML = ICONS.external;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.dataset.action = 'delete';
+        delBtn.dataset.id = String(p.id);
+        delBtn.className = 'btn-action btn-del';
+        delBtn.setAttribute('aria-label', 'Delete parcel');
+        delBtn.innerHTML = ICONS.trash;
+
+        actions.append(copyBtn, embedBtn, directLink, delBtn);
+        item.append(itemLeft, actions);
+        parcelList.appendChild(item);
+      });
+    }
+
+    renderParcels();
+  </script>
+</body>
+</html>
