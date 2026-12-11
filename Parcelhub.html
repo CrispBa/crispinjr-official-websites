@@ -2,7 +2,41 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta id="desktopModeViewport" name="viewport" content="width=425, initial-scale=0.36, minimum-scale=0.25, maximum-scale=3.0, user-scalable=yes">
+<style>
+  @media (max-width: 320px) {
+  html {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    height: auto !important;
+    max-width: 100vw;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body {
+    width: 425px !important;
+    min-width: 425px !important;
+    max-width: 425px !important;
+    height: auto !important;
+    min-height: 100vh !important;
+    zoom: var(--mobile-desktop-scale, 0.45);
+    transform-origin: top left;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+  }
+
+  .container {
+    width: 425px !important;
+    max-width: 425px !important;
+  }
+
+  .embed-frame {
+    width: 100% !important;
+    min-height: 360px !important;
+    zoom: 1 !important;
+  }
+}
+</style>
   <title>CB - Parcel Hub</title>
     <link rel="icon" type="image/x-icon" href="faviconhub.ico?v=1">
     <link rel="icon" type="image/png" sizes="32x32" href="faviconhub.ico">
@@ -21,11 +55,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
 
-/* Hide scrollbars inside Android WebView and browsers */
+/* Hide scrollbars completely on PC, mobile browsers, and Android WebView/APK */
+*,
+*::before,
+*::after {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+*::-webkit-scrollbar,
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
 .parcel-list::-webkit-scrollbar,
-.embed-box::-webkit-scrollbar {
+.embed-box::-webkit-scrollbar,
+.embed-viewport::-webkit-scrollbar,
+.embed-frame::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
@@ -33,13 +77,12 @@ body::-webkit-scrollbar,
 }
 
 html,
-body,
-.parcel-list,
-.embed-box {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-  overscroll-behavior: none;
+body {
+  overscroll-behavior-x: none;
+  overscroll-behavior-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
+
     :root {
       --glass-bg: rgba(15, 23, 42, 0.72);
       --glass-border: rgba(255, 255, 255, 0.14);
@@ -1880,6 +1923,40 @@ statusBtn.innerHTML = `
     }
 
     renderParcels();
+
+let lastViewportWidth = null;
+
+function applyMobileDesktopMode() {
+  const vw = window.innerWidth || document.documentElement.clientWidth || screen.width;
+  if (vw === lastViewportWidth) return;
+  lastViewportWidth = vw;
+
+  const desktopWidth = 425;
+  const vpMeta = document.getElementById('desktopModeViewport');
+
+  if (vw >= 250 && vw <= 320) {
+    const scale = Number((vw / desktopWidth).toFixed(4));
+    document.documentElement.style.setProperty('--mobile-desktop-scale', String(scale));
+    if (vpMeta) {
+      vpMeta.setAttribute(
+        'content',
+        `width=${desktopWidth}, initial-scale=${scale}, minimum-scale=${scale}, maximum-scale=3.0, user-scalable=yes`
+      );
+    }
+  } else {
+    document.documentElement.style.setProperty('--mobile-desktop-scale', '1');
+    if (vpMeta) {
+      vpMeta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes');
+    }
+  }
+}
+
+applyMobileDesktopMode();
+window.addEventListener('resize', applyMobileDesktopMode);
+window.addEventListener('orientationchange', () => {
+  lastViewportWidth = null;
+  applyMobileDesktopMode();
+});
   </script>
 </body>
 </html>
