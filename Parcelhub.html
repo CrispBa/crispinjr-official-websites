@@ -1355,7 +1355,68 @@ body,
   </main>
 
   <script>
-    // Custom high-contrast inline SVG brand logos for each courier (48x48 scalable viewBox)
+const LAST_EMBED_KEY = 'parcelHubLastEmbed';
+
+function saveLastEmbed(data) {
+  try {
+    localStorage.setItem(LAST_EMBED_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage quota or privacy mode errors
+  }
+}
+
+function restoreLastEmbed() {
+  try {
+    const raw = localStorage.getItem(LAST_EMBED_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved?.number) return;
+
+    const frame = document.getElementById('parcelsEmbedFrame');
+    const statusText = document.getElementById('embedStatusText');
+    const encoded = encodeURIComponent(saved.number);
+
+    frame.src = `https://parcelsapp.com/widget?theme=dark&accent=%2338bdf8&textButton=Track&fontSizeButton=13px&borderRadiusButton=8px&borderRadiusInput=8px&trackingNumber=${encoded}&autoTrack=1`;
+    statusText.innerHTML = `Restored last tracked: <strong>${saved.number}</strong> (${saved.label || saved.courier || 'Parcel'})`;
+  } catch {
+    // Ignore invalid stored JSON
+  }
+}
+const HISTORY_KEY = 'parcelHubTrackingHistory';
+
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(entries) {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(entries));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+let trackingHistory = loadHistory();
+
+function logTrackingEvent({ number, courier, label, action, detail }) {
+  const entry = {
+    id: Date.now() + Math.floor(Math.random() * 1000),
+    number: String(number).toUpperCase(),
+    courier: courier || 'spx',
+    label: label || '',
+    action, // 'added' | 'tracked' | 'status-changed'
+    detail: detail || '',
+    timestamp: new Date().toISOString()
+  };
+  trackingHistory.unshift(entry);
+  saveHistory(trackingHistory);
+}
     const COURIER_LOGOS = {
       spx: `
         <svg viewBox="0 0 48 48" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SPX Express Logo">
