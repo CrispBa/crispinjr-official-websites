@@ -20,6 +20,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
+
+/* Hide scrollbars on Chrome, Edge, Safari, iOS, and Android */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.parcel-list::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Hide scrollbars on Firefox and older Edge */
+html,
+body,
+.parcel-list {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
     :root {
       --glass-bg: rgba(15, 23, 42, 0.72);
       --glass-border: rgba(255, 255, 255, 0.14);
@@ -1130,10 +1148,18 @@
         line-height: 1.4;
       }
 
-      .embed-frame {
-        min-height: 240px;
-      }
-    }
+.embed-box {
+    border-radius: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .embed-frame {
+    width: 100%;
+    min-width: 268px;
+    min-height: 250px;
+  }
+}
 
     @media (hover: none) {
       .cursor-spotlight,
@@ -1313,12 +1339,12 @@
         Click <strong>Track Here</strong> on any shipment above to load its tracking number into the embedded widget.
       </p>
       <div class="embed-box">
-        <iframe
-          id="parcelsEmbedFrame"
-          class="embed-frame"
-          src="https://parcelsapp.com/widget?theme=dark&accent=%2338bdf8"
-          title="Embedded Parcel Tracking Widget"
-        ></iframe>
+<iframe
+  id="parcelsEmbedFrame"
+  class="embed-frame"
+  src="https://parcelsapp.com/widget?theme=dark&accent=%2338bdf8&textButton=Track&fontSizeButton=13px&borderRadiusButton=8px&borderRadiusInput=8px"
+  title="Embedded Parcel Tracking Widget"
+></iframe>
       </div>
     </section>
 <footer class="site-footer">
@@ -1555,7 +1581,7 @@
       const statusText = document.getElementById('embedStatusText');
       const encoded = encodeURIComponent(num);
 
-      frame.src = `https://parcelsapp.com/widget?theme=dark&accent=%2338bdf8&trackingNumber=${encoded}&autoTrack=1`;
+frame.src = `https://parcelsapp.com/widget?theme=dark&accent=%2338bdf8&textButton=Track&fontSizeButton=13px&borderRadiusButton=8px&borderRadiusInput=8px&trackingNumber=${encoded}&autoTrack=1`;
       statusText.textContent = '';
 
       const prefix = document.createTextNode('Tracking ');
