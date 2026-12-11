@@ -894,35 +894,277 @@
     }
 
     /* Mobile Small (<= 360px, e.g., 320px - 360px) */
+.container,
+    .glass-card,
+    header > div,
+    .form-grid > *,
+    .form-row-bottom > *,
+    .item,
+    .item-left,
+    .item-info {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    /* Mobile Small (<= 360px, tuned for 300px - 320px viewports) */
     @media (max-width: 360px) {
       body {
-        padding: 10px 8px;
+        padding: 8px 6px;
+      }
+
+      .container {
+        gap: 12px;
       }
 
       .glass-card {
-        padding: 12px;
-        border-radius: 16px;
+        padding: 12px 10px;
+        border-radius: 15px;
+        width: 100%;
       }
 
-      .courier-logo-box {
-        width: 36px;
-        height: 36px;
+      header {
+        gap: 9px;
+        margin-bottom: 14px;
+        align-items: flex-start;
+      }
+
+      .brand-icon-wrap {
+        width: 34px;
+        height: 34px;
         border-radius: 10px;
+        margin-top: 2px;
+      }
+
+      .brand-icon-wrap svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      h1 {
+        font-size: 1.32rem;
+        line-height: 1.15;
+      }
+
+      .subtitle {
+        font-size: 0.78rem;
+        line-height: 1.35;
+      }
+
+      input,
+      select {
+        font-size: 16px;
+        padding: 10px 12px;
+        border-radius: 11px;
+      }
+
+      .input-wrap input {
+        padding-left: 34px;
+      }
+
+      .input-icon {
+        left: 11px;
+      }
+
+      .courier-select-wrap select {
+        padding-left: 42px;
+      }
+
+      .courier-preview-badge {
+        width: 26px;
+        height: 26px;
+        left: 7px;
+      }
+
+      .btn-add {
+        width: 100%;
+        padding: 11px 14px;
+        font-size: 0.88rem;
+        border-radius: 11px;
+      }
+
+
+
+      .list-header h2 {
+        font-size: 0.94rem;
+      }
+
+      .count-pill {
+        font-size: 0.7rem;
+        padding: 3px 8px;
+      }
+
+      .item {
+        padding: 10px;
+        border-radius: 12px;
+        gap: 8px;
+      }
+
+      .item-left {
+        gap: 8px;
+        align-items: flex-start;
+      }
+.list-header {
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+
+      .list-title-group {
+        min-width: 0;
+        flex: 1 1 auto;
+        gap: 6px;
+      }
+
+      .list-title-group svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      .list-header h2 {
+        font-size: 0.86rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .count-pill {
+        font-size: 0.7rem;
+        padding: 3px 8px;
+        flex-shrink: 0;
+      }
+
+      .count-pill.ph-ripple-pill {
+        padding: 3px 6px;
+        gap: 0;
+        flex-shrink: 0;
+      }
+
+      .count-pill.ph-ripple-pill .ph-cloth,
+      .count-pill.ph-ripple-pill .ph-cloth svg {
+        width: 20px;
+        height: 10px;
+      }
+      .courier-logo-box {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+      }
+
+      .top-meta {
+        gap: 5px;
+        margin-bottom: 4px;
+      }
+
+      .badge {
+        font-size: 0.64rem;
+        padding: 2px 6px;
+      }
+
+      .status-toggle {
+        font-size: 0.66rem;
+        padding: 2px 7px;
+      }
+
+      .item-title {
+        font-size: 0.86rem;
+      }
+
+      .item-code {
+        font-size: 0.72rem;
+      }
+
+.actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding-top: 8px;
+        width: 100%;
       }
 
       .btn-action {
-        padding: 6px 8px;
-        font-size: 0.72rem;
+        padding: 6px 6px;
+        font-size: 0.65rem;
+        border-radius: 8px;
+        justify-content: center;
+        gap: 3px;
+        min-width: 0;
+        white-space: nowrap;
+      }
+
+      .btn-copy {
+        flex: 0 0 auto;
+      }
+
+      .btn-embed {
+        flex: 1 1 0;
+        padding-left: 8px;
+        padding-right: 8px;
+      }
+
+      .btn-embed svg {
+        width: 11px;
+        height: 11px;
+      }
+
+      .btn-copy svg {
+        width: 11px;
+        height: 11px;
       }
 
       .btn-direct,
       .btn-del {
-        padding: 6px 8px;
+        flex: 0 0 auto;
+        padding: 6px 6px;
+      }
+
+      .btn-direct svg,
+      .btn-del svg {
+        width: 12px;
+        height: 12px;
+      }
+
+      .embed-active-label {
+        font-size: 0.72rem;
+        line-height: 1.4;
       }
 
       .embed-frame {
-        min-height: 250px;
+        min-height: 240px;
       }
+    }
+
+    @media (hover: none) {
+      .cursor-spotlight,
+      .glass-card::before {
+        display: none;
+      }
+    }    
+.site-footer {
+      margin-top: 4px;
+      padding: 16px 20px 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      text-align: center;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: rgba(248, 250, 252, 0.9);
+    }
+
+    .site-footer p {
+      margin: 0;
+    }
+
+    .site-footer .brand-highlight {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .site-footer .brand-highlight:hover {
+      text-decoration: underline;
     }
   </style>
 </head>
@@ -1024,49 +1266,48 @@
       </div>
       <div class="parcel-list" id="parcelList"></div>
     </section>
-
-    <!-- Embedded Live Tracker Card -->
+<!-- Embedded Live Tracker Card -->
     <section class="glass-card interactive-card" id="embedSection" style="animation-delay: 0.18s;">
       <div class="list-header">
         <div class="list-title-group">
-<svg
-  width="18"
-  height="18"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="#34d399"
-  strokeWidth="2"
-  strokeLinecap="round"
-  strokeLinejoin="round"
->
-  <path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14" />
-  <polyline points="3.29 7 12 12 20.71 7" />
-  <line x1="12" y1="22" x2="12" y2="12" />
-  <path d="M18.5 13a2.5 2.5 0 0 1 2.5 2.5c0 2-2.5 4.5-2.5 4.5S16 17.5 16 15.5a2.5 2.5 0 0 1 2.5-2.5Z" />
-</svg>
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#34d399"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14" />
+            <polyline points="3.29 7 12 12 20.71 7" />
+            <line x1="12" y1="22" x2="12" y2="12" />
+            <path d="M18.5 13a2.5 2.5 0 0 1 2.5 2.5c0 2-2.5 4.5-2.5 4.5S16 17.5 16 15.5a2.5 2.5 0 0 1 2.5-2.5Z" />
+          </svg>
           <h2>Parcel Hub Live Tracker</h2>
         </div>
-<span class="count-pill ph-ripple-pill">
-  <span class="ph-cloth" aria-label="Animated Philippine Flag">
-    <span class="ph-slice">
-      <svg viewBox="0 0 900 450" width="24" height="12">
-        <rect width="900" height="225" fill="#0038A8"></rect>
-        <rect y="225" width="900" height="225" fill="#CE1126"></rect>
-        <polygon points="0,0 389.7,225 0,450" fill="#FFFFFF"></polygon>
-        <circle cx="145" cy="225" r="42" fill="#FCD116"></circle>
-        <g stroke="#FCD116" stroke-width="14" stroke-linecap="round">
-          <line x1="145" y1="150" x2="145" y2="300"></line>
-          <line x1="70" y1="225" x2="220" y2="225"></line>
-          <line x1="92" y1="172" x2="198" y2="278"></line>
-          <line x1="198" y1="172" x2="92" y2="278"></line>
-        </g>
-        <circle cx="38" cy="55" r="14" fill="#FCD116"></circle>
-        <circle cx="38" cy="395" r="14" fill="#FCD116"></circle>
-        <circle cx="330" cy="225" r="14" fill="#FCD116"></circle>
-      </svg>
-    </span>
-  </span>
-</span>
+        <span class="count-pill ph-ripple-pill">
+          <span class="ph-cloth" aria-label="Animated Philippine Flag">
+            <span class="ph-slice">
+              <svg viewBox="0 0 900 450" width="24" height="12">
+                <rect width="900" height="225" fill="#0038A8"></rect>
+                <rect y="225" width="900" height="225" fill="#CE1126"></rect>
+                <polygon points="0,0 389.7,225 0,450" fill="#FFFFFF"></polygon>
+                <circle cx="145" cy="225" r="42" fill="#FCD116"></circle>
+                <g stroke="#FCD116" stroke-width="14" stroke-linecap="round">
+                  <line x1="145" y1="150" x2="145" y2="300"></line>
+                  <line x1="70" y1="225" x2="220" y2="225"></line>
+                  <line x1="92" y1="172" x2="198" y2="278"></line>
+                  <line x1="198" y1="172" x2="92" y2="278"></line>
+                </g>
+                <circle cx="38" cy="55" r="14" fill="#FCD116"></circle>
+                <circle cx="38" cy="395" r="14" fill="#FCD116"></circle>
+                <circle cx="330" cy="225" r="14" fill="#FCD116"></circle>
+              </svg>
+            </span>
+          </span>
+        </span>
       </div>
       <p class="embed-active-label" id="embedStatusText">
         Click <strong>Track Here</strong> on any shipment above to load its tracking number into the embedded widget.
@@ -1080,6 +1321,11 @@
         ></iframe>
       </div>
     </section>
+<footer class="site-footer">
+      <p>&copy; 2026 CrispinJr Cobelo</p>
+      <p>Developed by <a class="brand-highlight" href="https://www.facebook.com/crispinjr.cobelo" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">CrispBa</a></p>
+    </footer>
+
   </main>
 
   <script>
@@ -1260,21 +1506,24 @@
       feedbackMsg.className = isOk ? 'feedback-msg ok' : 'feedback-msg';
     }
 
-    // Auto-detect courier prefix while typing tracking number
+// Auto-detect courier while typing tracking number
     trackingInput.addEventListener('input', (e) => {
       setFeedback('');
       const val = e.target.value.trim().toUpperCase();
-      if (val.startsWith('SPEPH') || val.startsWith('PH') || val.startsWith('SPX')) {
-        courierSelect.value = 'spx';
-      } else if (val.startsWith('NV') || val.startsWith('NLPH')) {
-        courierSelect.value = 'ninjavan';
-      } else if (val.startsWith('FE')) {
+
+      if (/^P\d+[A-Z0-9]*$/.test(val) && !val.startsWith('PH')) {
         courierSelect.value = 'flash';
-      } else if (val.startsWith('JT') || (/^\d+$/.test(val) && val.length >= 10)) {
+      } else if (/^PH\d+[A-Z0-9]*$/.test(val) || val.startsWith('SPEPH') || val.startsWith('SPX')) {
+        courierSelect.value = 'spx';
+      } else if (/^(NV|NLPH)/.test(val)) {
+        courierSelect.value = 'ninjavan';
+      } else if (/^JT/.test(val) || (/^\d+$/.test(val) && val.length >= 10)) {
         courierSelect.value = 'jt';
       }
+
       updateCourierPreview();
     });
+
 
     trackingInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -1337,15 +1586,14 @@
         return;
       }
 
-      parcels.unshift({
+     parcels.unshift({
         id: Date.now() + Math.floor(Math.random() * 1000),
         label,
         courier,
         number,
         status: 'to-ship',
-        changesUsed: 0
+        changesUsed: 1
       });
-
       saveParcels(parcels);
       renderParcels();
       labelInput.value = '';
@@ -1482,11 +1730,11 @@
         statusBtn.disabled = isLocked;
         statusBtn.title = isLocked
           ? 'Status locked (3/3 changes used)'
-          : `Click to change status (${remaining} of ${MAX_STATUS_CHANGES} chances left)`;
-        statusBtn.innerHTML = `
+          : `Click to change status (${remaining} of ${used}/${MAX_STATUS_CHANGES} chances left)`;
+statusBtn.innerHTML = `
           ${st.icon}
           <span>${st.label}</span>
-          <span class="chances-tag">${isLocked ? `${ICONS.lock} Locked` : `${remaining}/${MAX_STATUS_CHANGES}`}</span>
+          <span class="chances-tag">${used}/${MAX_STATUS_CHANGES}</span>
         `;
 
         topMeta.append(badge, statusBtn);
