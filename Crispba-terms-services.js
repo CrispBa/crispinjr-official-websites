@@ -2,13 +2,10 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     // DOM Elements
-    const header = document.getElementById('header');
-    const tocSidebar = document.getElementById('tocSidebar');
     const tocToggle = document.getElementById('tocToggle');
     const mainContent = document.getElementById('mainContent');
     const backToTop = document.getElementById('backToTop');
     const readingProgress = document.getElementById('readingProgress');
-    const tocLinks = document.querySelectorAll('.toc-link');
     const sections = document.querySelectorAll('.terms-section');
 
     // Header scroll effect
@@ -40,13 +37,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // Animate sections on scroll
         animateSectionsOnScroll();
     });
-
-    // TOC Toggle functionality
-    tocToggle.addEventListener('click', () => {
-        tocSidebar.classList.toggle('show');
-        tocSidebar.classList.toggle('hidden');
-        mainContent.classList.toggle('full-width');
-        
         // Update icon
         const icon = tocToggle.querySelector('i');
         if (tocSidebar.classList.contains('show')) {
@@ -74,8 +64,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 // Close mobile TOC
                 if (window.innerWidth <= 1023) {
-                    tocSidebar.classList.remove('show');
-                    tocSidebar.classList.add('hidden');
                     mainContent.classList.add('full-width');
                     const icon = tocToggle.querySelector('i');
                     icon.classList.remove('fa-times');
@@ -163,7 +151,6 @@ document.addEventListener('DOMContentLoaded', () => {
         resizeTimer = setTimeout(() => {
             // Reset TOC sidebar on desktop
             if (window.innerWidth > 1023) {
-                tocSidebar.classList.remove('show', 'hidden');
                 mainContent.classList.remove('full-width');
                 const icon = tocToggle.querySelector('i');
                 icon.classList.remove('fa-times');
@@ -224,27 +211,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 500);
         });
     });
-
-    // Add ripple effect on button clicks
-    function createRipple(event) {
-        const button = event.currentTarget;
-        const ripple = document.createElement('span');
-        const rect = button.getBoundingClientRect();
-        const size = Math.max(rect.width, rect.height);
-        const x = event.clientX - rect.left - size / 2;
-        const y = event.clientY - rect.top - size / 2;
-
-        ripple.style.width = ripple.style.height = size + 'px';
-        ripple.style.left = x + 'px';
-        ripple.style.top = y + 'px';
-        ripple.classList.add('ripple');
-
-        button.appendChild(ripple);
-
-        setTimeout(() => {
-            ripple.remove();
-        }, 600);
-    }
 
     // Add ripple to back to top button
     backToTop.addEventListener('click', createRipple);

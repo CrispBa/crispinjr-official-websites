@@ -152,8 +152,6 @@
             line-height: var(--line-height-normal);
             color: #f1f5f9;
             background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 25%, #06b6d4 50%, #059669 75%, #f59e0b 100%);
-            background-size: 400% 400%;
-            animation: gradientFlow 15s ease infinite;
             -webkit-font-smoothing: antialiased;
             position: relative;
             overflow-x: hidden;
@@ -175,7 +173,7 @@
                 radial-gradient(circle at 60% 20%, rgba(245, 158, 11, 0.4) 0%, transparent 45%),
                 radial-gradient(circle at 90% 40%, rgba(16, 185, 129, 0.45) 0%, transparent 50%),
                 radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.35) 0%, transparent 55%);
-            animation: meshFloat 25s ease-in-out infinite;
+
             pointer-events: none;
             z-index: 0;
             filter: blur(100px);
@@ -210,7 +208,6 @@
             position: absolute;
             border-radius: 50%;
             filter: blur(60px);
-            animation: floatOrb 20s ease-in-out infinite;
         }
 
         .orb1 { width: 360px; height: 360px; background: radial-gradient(circle, rgba(59, 130, 246, 0.6), transparent 70%); top: 10%; left: 8%; animation-delay: 0s; }
@@ -285,8 +282,7 @@
             width: 0;
             height: 4px;
             background: linear-gradient(90deg, #3b82f6, #7c3aed, #ec4899, #f59e0b);
-            background-size: 200% auto;
-            animation: shimmer 3s linear infinite;
+
             z-index: 120;
             transition: width 0.1s ease;
             box-shadow: 0 0 16px rgba(59, 130, 246, 0.8);
@@ -297,7 +293,7 @@
             font-size: 26px;
             font-weight: var(--font-weight-bold);
             background: linear-gradient(135deg, #60a5fa 0%, #22d3ee 40%, #fbbf24 70%, #f472b6 100%);
-            background-size: 300% auto;
+
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -306,7 +302,7 @@
             display: inline-flex;
             align-items: center;
             filter: drop-shadow(0 2px 10px rgba(59, 130, 246, 0.45));
-            animation: shimmer 5s linear infinite;
+
         }
 
         .logo:hover {
@@ -437,25 +433,6 @@
             visibility: visible;
         }
 
-        .toc-sidebar {
-            position: fixed;
-            left: 0;
-            top: 0;
-            width: 310px;
-            max-width: 85vw;
-            height: 100vh;
-            background: linear-gradient(155deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
-            backdrop-filter: blur(30px) saturate(180%);
-            -webkit-backdrop-filter: blur(30px) saturate(180%);
-            border-right: 1.5px solid rgba(59, 130, 246, 0.35);
-            padding: 24px 20px 32px;
-            overflow-y: auto;
-            z-index: 110;
-            transform: translateX(-100%);
-            transition: transform 0.32s var(--ease-standard);
-            box-shadow: 12px 0 40px rgba(0, 0, 0, 0.55);
-        }
-
         .toc-sidebar.open {
             transform: translateX(0);
         }
@@ -507,18 +484,6 @@
             margin-bottom: 6px;
         }
 
-        .toc-link {
-            display: flex;
-            align-items: center;
-            color: #cbd5e1;
-            text-decoration: none;
-            font-size: 14px;
-            padding: 10px 14px;
-            min-height: 42px;
-            border-radius: var(--radius-base);
-            transition: all 0.25s ease;
-            border-left: 3px solid transparent;
-        }
 
         .toc-link i {
             margin-right: 12px;
@@ -596,7 +561,7 @@
             font-size: xx-large !important;
             font-weight: var(--font-weight-bold);
             background: linear-gradient(135deg, #60a5fa 0%, #22d3ee 28%, #fbbf24 55%, #f472b6 80%, #c084fc 100%);
-            background-size: 300% auto;
+
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -645,7 +610,7 @@
             border: 1.5px solid rgba(59, 130, 246, 0.38);
             box-shadow: 0 6px 25px rgba(59, 130, 246, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
             backdrop-filter: blur(15px);
-            animation: fadeInUp 0.8s ease 0.2s backwards, glow 4s ease-in-out infinite;
+            animation: fadeInUp 0.8s ease 0.2s backwards;
         }
 
         .last-updated {
@@ -1183,19 +1148,14 @@
                 display: none;
             }
 
-            .toc-sidebar {
-                top: 68px;
-                height: calc(100vh - 68px);
-                transform: translateX(0);
-                z-index: 50;
-            }
+
 
             .toc-sidebar.collapsed {
                 transform: translateX(-100%);
             }
 
             .main-content {
-                margin-left: 310px;
+                margin-left: 0;
             }
 
             .main-content.expanded {
@@ -1276,92 +1236,7 @@
 
 
 
-        <!-- Table of Contents Sidebar / Drawer -->
-        <aside class="toc-sidebar" id="tocSidebar" aria-label="Table of Contents">
-            <div class="toc-header-row">
-                <h2 class="toc-title">Table of Contents</h2>
-                <button type="button" class="toc-close-btn" id="tocClose" aria-label="Close Table of Contents">
-                    <i class="fas fa-xmark" aria-hidden="true"></i>
-                </button>
-            </div>
-            <ul class="toc-list" id="tocList">
-                <li class="toc-item">
-                    <a href="#introduction" class="toc-link active">
-                        <i class="fas fa-handshake" aria-hidden="true"></i>
-                        <span>Welcome to CrispBa</span>
-                    </a>
-                </li>
-                <li class="toc-item">
-                    <a href="#definitions" class="toc-link">
-                        <i class="fas fa-book" aria-hidden="true"></i>
-                        <span>Key Definitions</span>
-                    </a>
-                </li>
-                <li class="toc-item">
-                    <a href="#use_license" class="toc-link">
-                        <i class="fas fa-scroll" aria-hidden="true"></i>
-                        <span>Your Usage Rights</span>
-                    </a>
-                </li>
-                <li class="toc-item">
-                    <a href="#disclaimer" class="toc-link">
-                        <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
-                        <span>Important Disclaimer</span>
-                    </a>
-                </li>
-                <li class="toc-item">
-                    <a href="#limitation" class="toc-link">
-                        <i class="fas fa-shield" aria-hidden="true"></i>
-                        <span>Limitation of Liability</span>
-                    </a>
-                </li>
-                <li class="toc-item">
-                    <a href="#user_conduct" class="toc-link">
-                        <i class="fas fa-user-check" aria-hidden="true"></i>
-                        <span>Your Responsibilities</span>
-                    </a>
-                </li>
-                <li class="toc-item">
-                    <a href="#third_party" class="toc-link">
-                        <i class="fas fa-link" aria-hidden="true"></i>
-                        <span>Third-Party Links</span>
-                    </a>
-                </li>
-                <li class="toc-item">
-                    <a href="#modifications" class="toc-link">
-                        <i class="fas fa-refresh" aria-hidden="true"></i>
-                        <span>Service Changes</span>
-                    </a>
-                </li>
-                <li class="toc-item">
-                    <a href="#governing_law" class="toc-link">
-                        <i class="fas fa-gavel" aria-hidden="true"></i>
-                        <span>Governing Law</span>
-                    </a>
-                </li>
-                <li class="toc-item">
-                    <a href="#severability" class="toc-link">
-                        <i class="fas fa-chain" aria-hidden="true"></i>
-                        <span>Severability &amp; Waiver</span>
-                    </a>
-                </li>
-                <li class="toc-item">
-                    <a href="#changes" class="toc-link">
-                        <i class="fas fa-bell" aria-hidden="true"></i>
-                        <span>Changes to Terms</span>
-                    </a>
-                </li>
-                <li class="toc-item">
-                    <a href="#contact" class="toc-link">
-                        <i class="fas fa-envelope" aria-hidden="true"></i>
-                        <span>Get In Touch</span>
-                    </a>
-                </li>
-            </ul>
-        </aside>
-
-        <!-- Main Content -->
-        <main class="main-content" id="mainContent">
+                <main class="main-content" id="mainContent">
             <!-- Hero Section -->
             <section class="hero">
                 <div class="hero-content">
