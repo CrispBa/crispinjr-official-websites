@@ -1250,7 +1250,7 @@ ease;
 <div class="app-card">
                 <div class="app-header">
 <div class="app-iconmlbb" style="background-image: url('bg-mlbb-icn.png');"></div>
-                    <h2>Mobile Legends Bang Bang</h2>
+                    <h2>Mobile Legends: Bang Bang</h2>
                 </div>
                 <p>MLBB is a fast-paced 5v5 mobile MOBA where teamwork and strategy lead to intense real-time battlefield victories.</p>
                 <div class="download-links">
@@ -1273,6 +1273,36 @@ ease;
                 </div>
             </div>
 
+<div class="app-card">
+    <div class="app-header">
+        <div class="app-icon-lp" style="background-image: url('bg-mlbblite-icn.png');"></div>
+        <h2>Mobile Legends: Bang Bang Lite</h2>
+    </div>
+    <p>A lightweight, streamlined version of Mobile Legends: Bang Bang designed for smoother 5v5 MOBA gameplay, faster performance, and lower storage and resource usage on Android devices.</p>
+    <div class="download-links">
+        <a href="https://drive.usercontent.google.com/download?id=1IQ6BUmIYYYTKx1pCzXlzR7O6NpZ9y2BP&export=download&authuser=1" class="download-btn" target="_blank">
+            <span class="icon-container"></span>
+            <span class="text-container">
+                <span class="text-main">Download</span>
+                <span class="text-size">103 MB</span>
+            </span>
+        </a>
+        <a class="black-store-btn" 
+           href="https://www.taptap.io/app/33839692" 
+           target="_blank"
+           onmouseover="setIconOnHover('mlbbLiteTapTapIcon', 'black')"
+           onmouseout="setIconOnHover('mlbbLiteTapTapIcon', 'white')">
+            <img id="mlbbLiteTapTapIcon" 
+                 src="ic_white-taptap.png" 
+                 alt="TapTap Icon" 
+                 class="icon">
+            <span class="texts">
+                <span class="text-1">Download from</span>
+                <span class="text-22">TapTap</span>
+            </span>
+        </a>
+    </div>
+</div>
 
             <div class="app-card">
                 <div class="app-header">
@@ -1541,6 +1571,39 @@ ease;
                 </div>
             </div>
 
+
+<div class="app-card">
+    <div class="app-header">
+        <div class="app-icon-rds" style="background-image: url('ic_wtp_logo.png');"></div>
+        <h2>Web To APK</h2>
+    </div>
+    <p>Convert any website or web app into a standalone Android APK package quickly and easily, allowing you to test, install, or share web projects like native mobile apps.</p>
+    <div class="download-links">
+        <a href="https://drive.google.com/uc?export=download&id=1uKgprF7goOaajHzapcqlnvNK8nStt9Pz" class="download-btn" target="_blank">
+            <span class="icon-container"></span>
+            <span class="text-container">
+                <span class="text-main">Download</span>
+                <span class="text-size">26.5 MB</span>
+            </span>
+        </a>
+        <a class="black-store-btn" 
+           href="https://shiaho777.github.io/web-to-app/" 
+           target="_blank"
+           onmouseover="setIconOnHover('webToApkGithubIcon', 'black')"
+           onmouseout="setIconOnHover('webToApkGithubIcon', 'white')">
+            <img id="webToApkGithubIcon" 
+                 src="ic_wb-github.png" 
+                 alt="GitHub Icon" 
+                 class="icon">
+            <span class="texts">
+                <span class="text-123">Download from</span>
+                <span class="text-212">GitHub</span>
+            </span>
+        </a>
+    </div>
+</div>
+
+
 <div class="app-card">
                 <div class="app-header">
 <div class="app-iconzr" style="background-image: url('bg-zarchiver-icn.png');"></div>
@@ -1597,6 +1660,17 @@ ease;
             WHITE_ICON = 'luckypatcher-white-icn.png';
             BLACK_ICON = 'luckypatcher-blck-icn.png.png';
             altText = 'Lucky Patcher Icon';
+}
+     else if (elementId === 'webToApkGithubIcon') {
+    WHITE_ICON = 'ic_wb-github.png';
+    BLACK_ICON = 'ic_bw-github.png';
+    altText = 'GitHub Icon';
+}
+	else if (elementId === 'mlbbLiteTapTapIcon') {
+    	WHITE_ICON = 'ic_white-taptap.png';
+    	BLACK_ICON = 'ic_black-taptap.png';
+    	altText = 'TapTap Icon';
+	
          } else if (elementId === 'DrongscreenIcon') {
             WHITE_ICON = 'bg-White-App-store.png';
             BLACK_ICON = 'bg-Black-App-store.png';
