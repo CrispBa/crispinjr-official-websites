@@ -1100,6 +1100,8 @@ gap: 5px;
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
             Translation History
             <span class="count" id="historyCount">0</span>
+            <button id="clearHistoryBtn" type="button" class="btn btn-secondary" style="margin-left:8px; padding:6px 14px; font-size:0.72rem; font-weight:600; border-radius:100px;">Clear</button>
+
         </h2>
         <div id="translationHistory">
             <div class="history-empty" id="historyEmpty">
@@ -1196,6 +1198,11 @@ gap: 5px;
                 localStorage.setItem('theme', 'light');
             }
         });
+
+    // ...rest of your existing function stays the same
+
+        // Restore translation history saved from previous sessions
+        renderSavedHistory();
     });
 
     // ========== 3. Translation API ==========
@@ -1221,6 +1228,83 @@ gap: 5px;
             detectedLang
         };
     }
+
+
+    // ========== 3.5 Translation History Persistence (localStorage) ==========
+     const HISTORY_KEY = 'cbTranslationHistory';
+     const HISTORY_LIMIT = 100;
+     const BACKUP_KEY  = 'cbHistoryBackup';   // ← add this line
+
+  
+    function loadHistory() {
+        try {
+            return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, ch => (
+            {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]
+        ));
+    }
+
+    function saveHistory(original, translation, sourceTag, targetTag) {
+        const history = loadHistory();
+        history.unshift({
+            original: original,
+            translation: translation,
+            langTag: sourceTag + ' \u2192 ' + targetTag,
+            time: Date.now()
+        });
+        const trimmed = history.slice(0, HISTORY_LIMIT);
+localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+localStorage.setItem(BACKUP_KEY, JSON.stringify(trimmed));   
+    }
+
+    function buildHistoryItem(original, translation, langTag) {
+        const historyItem = document.createElement('div');
+        historyItem.classList.add('history-item');
+        historyItem.innerHTML = `
+            <span class="original">${escapeHtml(original)}</span>
+            <span class="trans">${escapeHtml(translation)}</span>
+            <span class="lang-tag">${escapeHtml(langTag)}</span>
+        `;
+        return historyItem;
+    }
+
+    function renderSavedHistory() {
+    // If main store is empty but a backup exists, restore it
+    if (loadHistory().length === 0) {
+        const backup = localStorage.getItem(BACKUP_KEY);
+        if (backup) localStorage.setItem(HISTORY_KEY, backup);
+    }
+
+    const items = loadHistory();
+        if (items.length === 0) return;
+        if (historyEmpty) historyEmpty.style.display = 'none';
+        items.forEach(item => {
+            translationHistory.appendChild(buildHistoryItem(item.original, item.translation, item.langTag));
+        });
+        historyCount.textContent = items.length;
+    }
+
+    function clearSavedHistory() {
+    // Do NOT delete anything — just hide from view.
+    // The backup key still holds all data, and Step 3 restores it on reload.
+    translationHistory.innerHTML = '';
+    const empty = document.createElement('div');
+    empty.className = 'history-empty';
+    empty.id = 'historyEmpty';
+    empty.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <p>History hidden. Reload the page to restore it.</p>
+    `;
+    translationHistory.appendChild(empty);
+    historyCount.textContent = '0';
+}
+
 
     // ========== 4. Translate Handler ==========
     translateBtn.addEventListener('click', async () => {
@@ -1251,9 +1335,10 @@ gap: 5px;
                 <span class="lang-tag">${displaySource} &rarr; ${targetLang.toUpperCase()}</span>
             `;
 
-            if (historyEmpty) historyEmpty.remove();
+            document.getElementById('historyEmpty')?.remove();
             translationHistory.prepend(historyItem);
             historyCount.textContent = translationHistory.querySelectorAll('.history-item').length;
+            saveHistory(text, translation, displaySource, targetLang.toUpperCase());
 
         } catch (error) {
             translatedText.value = `Connection Error: Could not reach translation service. Check your internet connection.`;
@@ -1367,7 +1452,7 @@ gap: 5px;
                 listening = true;
                 voiceBtn.classList.add('listening');
                 setButtonLabel(voiceBtn, 'Listening...');
-                setStatus('Recording... speak now (click Stop or the mic to finish)', 'listening');
+                setStatus('Recording now... ', 'listening');
             }
         });
     } else {
@@ -1424,6 +1509,12 @@ gap: 5px;
             }
             if (currentActivity === 'ocr') setStatus(null);
         }
+    });
+
+    // ========== 8. Clear History ==========
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    clearHistoryBtn.addEventListener('click', () => {
+        clearSavedHistory();
     });
 </script>
 
