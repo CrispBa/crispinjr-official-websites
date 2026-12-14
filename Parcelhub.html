@@ -96,6 +96,56 @@
       margin: 0;
       padding: 0;
     }
+
+/* Adsterra responsive wrappers for Parcel Hub */
+.ad-slot-card {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ad-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  align-self: flex-start;
+}
+
+.banner-468-wrap {
+  width: 100%;
+  max-width: 468px;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+/* Scale down 468px banner on narrow viewports so it never causes side-scroll */
+@media (max-width: 500px) {
+  .banner-468-wrap > * {
+    transform: scale(0.72);
+    transform-origin: center center;
+  }
+}
+
+@media (max-width: 360px) {
+  .banner-468-wrap > * {
+    transform: scale(0.6);
+    transform-origin: center center;
+  }
+}
+
+.native-banner-wrap {
+  width: 100%;
+  min-height: 80px;
+  overflow: hidden;
+}
 .count-pill.ph-ripple-pill {
   display: inline-flex;
   align-items: center;
@@ -1209,7 +1259,7 @@ header {
       <div class="feedback-msg" id="feedbackMsg" role="status" aria-live="polite"></div>
     </section>
 
-    <!-- Saved Shipments Card -->
+<!-- Saved Shipments Card -->
     <section class="glass-card interactive-card" style="animation-delay: 0.1s;">
       <div class="list-header">
         <div class="list-title-group">
@@ -1225,12 +1275,39 @@ header {
       </div>
       <div class="parcel-list" id="parcelList"></div>
     </section>
-<footer class="site-footer">
+
+    <!-- 1) Banner 468x60 (468x60_1) -->
+    <section class="glass-card interactive-card ad-slot-card" aria-label="Sponsored Banner">
+      <span class="ad-label">Sponsored</span>
+      <div class="banner-468-wrap" id="adsterra-468x60">
+        <script>
+  atOptions = {
+    'key' : '39962db2e3b86f775a8031462a2cd58e',
+    'format' : 'iframe',
+    'height' : 60,
+    'width' : 468,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/39962db2e3b86f775a8031462a2cd58e"></script>
+      </div>
+    </section>
+
+    <!-- 2) Native Banner (NativeBanner_1) -->
+    <section class="glass-card interactive-card ad-slot-card" aria-label="Recommended">
+      <span class="ad-label">Recommended</span>
+      <div class="native-banner-wrap" id="adsterra-native-banner">
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/03e7639600b8353ddb94e210a10eb5ba"></script>
+<div id="container-03e7639600b8353ddb94e210a10eb5ba"></div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
       <p>&copy; 2026 CrispinJr Cobelo</p>
       <p>Developed by <a class="brand-highlight" href="https://www.facebook.com/crispinjr.cobelo" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">CrispBa</a></p>
     </footer>
 
-  </main>
+  </main>    
 <script>
 const LAST_EMBED_KEY = 'parcelHubLastEmbed';
 
@@ -1783,18 +1860,6 @@ window.addEventListener('orientationchange', () => {
   applyMobileDesktopMode();
 });
   </script>
-    <script>
-  atOptions = {
-    'key' : '39962db2e3b86f775a8031462a2cd58e',
-    'format' : 'iframe',
-    'height' : 60,
-    'width' : 468,
-    'params' : {}
-  };
-</script>
-<script data-cfasync="false" src="https://bauval.org/22/39962db2e3b86f775a8031462a2cd58e"></script>
-    <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/03e7639600b8353ddb94e210a10eb5ba"></script>
-<div id="container-03e7639600b8353ddb94e210a10eb5ba"></div>
-    <script data-cfasync="false" src="https://bauval.org/14/71ef9ed3dd6a2395a2c97ab770465e5d"></script>
+<script data-cfasync="false" src="https://bauval.org/14/71ef9ed3dd6a2395a2c97ab770465e5d"></script>
 </body>
 </html>
