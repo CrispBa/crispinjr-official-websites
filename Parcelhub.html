@@ -101,7 +101,55 @@
   align-items: center;
   gap: 6px;
 }
+/* Adsterra responsive wrappers for Parcel Hub */
+.ad-slot-card {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
 
+.ad-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  align-self: flex-start;
+}
+
+.banner-468-wrap {
+  width: 100%;
+  max-width: 468px;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+/* Scale down 468px banner on narrow viewports so it never causes side-scroll */
+@media (max-width: 500px) {
+  .banner-468-wrap > * {
+    transform: scale(0.72);
+    transform-origin: center center;
+  }
+}
+
+@media (max-width: 360px) {
+  .banner-468-wrap > * {
+    transform: scale(0.6);
+    transform-origin: center center;
+  }
+}
+
+.native-banner-wrap {
+  width: 100%;
+  min-height: 80px;
+  overflow: hidden;
+}
 .ph-cloth {
   position: relative;
   display: inline-flex;
