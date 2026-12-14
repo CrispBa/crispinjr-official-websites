@@ -99,7 +99,7 @@
 
 /* Adsterra responsive wrappers for Parcel Hub */
 .ad-slot-card {
-  padding: 14px 16px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -111,7 +111,7 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-muted);
-  margin-bottom: 8px;
+  margin-bottom: 0px;
   align-self: flex-start;
 }
 
@@ -123,7 +123,9 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 1px;
+  padding:0;
+  margin:0;
 }
 
 /* Scale down 468px banner on narrow viewports so it never causes side-scroll */
@@ -143,7 +145,7 @@
 
 .native-banner-wrap {
   width: 100%;
-  min-height: 80px;
+  min-height: 100px;
   overflow: hidden;
 }
 .count-pill.ph-ripple-pill {
@@ -165,7 +167,7 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-muted);
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   align-self: flex-start;
 }
 
@@ -191,6 +193,17 @@
 @media (max-width: 360px) {
   .banner-468-wrap > * {
     transform: scale(0.6);
+    transform-origin: center center;
+  }
+}
+/* Scale UP the 468x60 banner on wider screens so it fills the card better */
+@media (min-width: 521px) {
+  .banner-468-wrap {
+    max-width: 585px;   /* 468 × 1.25 */
+    min-height: 78px;   /* 60 × 1.25 + breathing room */
+  }
+  .banner-468-wrap > * {
+    transform: scale(1.25);
     transform-origin: center center;
   }
 }
@@ -1139,7 +1152,9 @@ header {
   min-width: 0;
   max-width: 100%;
 }
-.item-code { overflow-wrap: anywhere; }       .site-footer {
+.item-code { overflow-wrap: anywhere; }       
+      
+      .site-footer {
       margin-top: 4px;
       padding: 16px 20px 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.14);
@@ -1147,13 +1162,20 @@ header {
       border-top-right-radius: 18px;
       text-align: center;
       font-size: 0.85rem;
-      line-height: 1.55;
+      line-height: 1.25;
       color: rgba(248, 250, 252, 0.9);
     }
+      .site-footer p.footer-legal {
+  margin: 0;
+  padding: 0;
+  line-height: 1.1;
+}
+
 
     .site-footer p {
       margin: 0;
-    }
+      
+        }
 
     .site-footer .brand-highlight {
       color: var(--accent);
@@ -1164,6 +1186,40 @@ header {
     .site-footer .brand-highlight:hover {
       text-decoration: underline;
     } 
+    .modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(4, 7, 14, 0.72);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.modal-overlay.open { display: flex; }
+.modal-card {
+  max-width: 520px;
+  max-height: 80vh;
+  overflow-y: auto;
+  position: relative;
+}
+.modal-card h3 { margin-bottom: 12px; font-size: 1.1rem; }
+.modal-card p { font-size: 0.88rem; color: #cbd5e1; line-height: 1.6; margin-bottom: 10px; }
+.modal-date { color: #64748b; font-size: 0.78rem; }
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.6rem;
+  cursor: pointer;
+  line-height: 1;
+}
+.modal-close:hover { color: #fff; }
+
     </style>
 </head>
 <body>
@@ -1305,7 +1361,20 @@ header {
     <footer class="site-footer">
       <p>&copy; 2026 CrispinJr Cobelo</p>
       <p>Developed by <a class="brand-highlight" href="https://www.facebook.com/crispinjr.cobelo" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">CrispBa</a></p>
+      <p class="footer-legal"><a href="#" id="openPrivacyLink" style="color:#94a3b8;">Privacy Policy</a></p>
     </footer>
+    
+
+<div class="modal-overlay" id="privacyModal" role="dialog" aria-modal="true">
+  <div class="modal-card glass-card">
+    <button class="modal-close" id="closePrivacyBtn" aria-label="Close">&times;</button>
+    <h3>Privacy Policy</h3>
+    <p>Parcel Hub stores your saved tracking numbers only in your own browser (localStorage). We do not collect, transmit, or sell any personal data. No accounts are required.</p>
+    <p>This site displays ads served by third-party advertising partners (e.g., Adsterra), which may use cookies or similar technologies to serve and measure ads. You can disable cookies in your browser settings.</p>
+    <p>Tracking links open the official courier websites (SPX, Flash, J&T, Ninja Van), which have their own privacy policies.</p>
+    <p class="modal-date">Last updated: December 2026</p>
+  </div>
+</div>
 
   </main>    
 <script>
@@ -1614,11 +1683,13 @@ frame.src = `https://parcelsapp.com/widget?theme=dark&accent=%2338bdf8&textButto
       const label = courierMeta[courier].defaultLabel;
       const number = trackingInput.value.trim().toUpperCase();
 
-      if (!number) {
-        setFeedback('Please enter a tracking number before clicking Add Parcel.', false);
-        trackingInput.focus();
-        return;
-      }
+      const alreadyExists = parcels.some(p => p.number === number);
+if (alreadyExists) {
+  setFeedback(`"${number}" is already exist.`, false);
+  trackingInput.focus();
+  return;
+}
+
 
      parcels.unshift({
         id: Date.now() + Math.floor(Math.random() * 1000),
@@ -1630,7 +1701,6 @@ frame.src = `https://parcelsapp.com/widget?theme=dark&accent=%2338bdf8&textButto
       });
       saveParcels(parcels);
       renderParcels();
-      labelInput.value = '';
       trackingInput.value = '';
       setFeedback(`Added "${number}" (${label}).`, true);
       trackingInput.focus();
@@ -1659,6 +1729,17 @@ frame.src = `https://parcelsapp.com/widget?theme=dark&accent=%2338bdf8&textButto
       saveParcels(parcels);
       renderParcels();
     }
+const privacyModal = document.getElementById('privacyModal');
+document.getElementById('openPrivacyLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  privacyModal.classList.add('open');
+});
+document.getElementById('closePrivacyBtn').addEventListener('click', () => {
+  privacyModal.classList.remove('open');
+});
+privacyModal.addEventListener('click', (e) => {
+  if (e.target === privacyModal) privacyModal.classList.remove('open');
+});
 
     function copyToClipboard(code, onDone) {
       if (navigator.clipboard && window.isSecureContext) {
