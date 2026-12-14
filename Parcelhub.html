@@ -98,13 +98,7 @@
     }
 
 /* Adsterra responsive wrappers for Parcel Hub */
-.ad-slot-card {
-  padding: 8px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
+
 
 .ad-label {
   font-size: 0.68rem;
@@ -1165,11 +1159,7 @@ header {
       line-height: 1.25;
       color: rgba(248, 250, 252, 0.9);
     }
-      .site-footer p.footer-legal {
-  margin: 0;
-  padding: 0;
-  line-height: 1.1;
-}
+      
 
 
     .site-footer p {
@@ -1219,6 +1209,69 @@ header {
   line-height: 1;
 }
 .modal-close:hover { color: #fff; }
+.howto-steps p {
+  font-size: 0.88rem;
+  color: #cbd5e1;
+  line-height: 1.6;
+  margin-bottom: 10px;
+  text-align: left;
+}
+.howto-steps ul {
+  margin: 6px 0 12px 4px;
+  list-style: none;
+}
+.howto-steps li {
+  font-size: 0.84rem;
+  color: #cbd5e1;
+  line-height: 1.6;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.howto-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.howto-note {
+  color: #64748b;
+  font-size: 0.78rem;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top: 10px;
+}
+.howto-highlight {
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.howto-highlight p {
+  margin-bottom: 8px;
+}
+/* Force tablet (768px) view for How to Use modal on all phones */
+#howToModal {
+  overflow: hidden; /* prevent scaled box from creating scrollbars */
+}
+
+#howToModal .tablet-view-wrap {
+  width: 768px;
+  max-width: none;
+  flex-shrink: 0;
+  transform-origin: center center;
+}
+
+/* ID specificity beats the mobile media queries (<=640 / <=425 / <=360) */
+#howToModal .modal-card {
+  width: 768px;
+  max-width: none;
+  max-height: 85vh;
+  padding: 28px 30px;
+  border-radius: 22px;
+}
 
     </style>
 </head>
@@ -1361,7 +1414,12 @@ header {
     <footer class="site-footer">
       <p>&copy; 2026 CrispinJr Cobelo</p>
       <p>Developed by <a class="brand-highlight" href="https://www.facebook.com/crispinjr.cobelo" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">CrispBa</a></p>
-      <p class="footer-legal"><a href="#" id="openPrivacyLink" style="color:#94a3b8;">Privacy Policy</a></p>
+      <p style="margin: 0; padding: 0; text-align: center;">
+  <a href="#" id="openHowToLink" style="color:#94a3b8;">How to Use</a>
+  &nbsp;·&nbsp;
+  <a href="#" id="openPrivacyLink" style="color:#94a3b8;">Privacy Policy</a>
+</p>
+
     </footer>
     
 
@@ -1375,6 +1433,35 @@ header {
     <p class="modal-date">Last updated: December 2026</p>
   </div>
 </div>
+    <div class="modal-overlay" id="howToModal" role="dialog" aria-modal="true">
+  <div class="tablet-view-wrap">
+    <div class="modal-card glass-card">
+      <button class="modal-close" id="closeHowToBtn" aria-label="Close">&times;</button>
+      <h3>How to Use Parcel Hub</h3>
+      <div class="howto-steps">
+        <p><strong>1. Add a parcel</strong> — pick a courier (it auto-detects as you type), enter the tracking number, and tap <em>Add Parcel</em>. The same tracking number can't be added twice.</p>
+
+        <div class="howto-highlight">
+          <p><strong>⚠️ Status updates are MANUAL — you tap to update!</strong></p>
+          <p>Parcel Hub does <strong>not</strong> check your parcel automatically. When your parcel moves, <strong>YOU must tap the status pill</strong> on the parcel card to update it:</p>
+          <ul>
+            <li><span class="howto-dot" style="background:#fbbf24;"></span><strong>To Ship</strong> — seller hasn't handed it to the courier yet.</li>
+            <li><span class="howto-dot" style="background:#38bdf8;"></span><strong>In Transit<br></strong><em style="font-size:10px;"> — courier picked it up and it's on the way.
+            Tap-it when this happens!</em></li>
+            <li><span class="howto-dot" style="background:#34d399;"></span><strong>Delivered</strong> — you received it. <em>Tap-it again when it arrives!</em></li>
+          </ul>
+          <p>Each parcel allows only <strong>3 taps total</strong> (shown as 1/3, 2/3, 3/3 on the pill). When it shows <strong>3/3 or Delivered</strong>, the pill locks — so tap carefully and only when the status is really true.</p>
+        </div>
+
+        <p><strong>2. Copy &amp; Track</strong> — use <em>Copy</em> to copy the tracking number, or <em>Track Here</em> to open the official courier tracking page for live updates.</p>
+        <p><strong>3. Delete</strong> — tap the trash icon to remove a finished parcel from your list.</p>
+        <p class="howto-note">Your saved parcels stay only in this browser — nothing is uploaded anywhere.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 
   </main>    
 <script>
@@ -1685,7 +1772,7 @@ frame.src = `https://parcelsapp.com/widget?theme=dark&accent=%2338bdf8&textButto
 
       const alreadyExists = parcels.some(p => p.number === number);
 if (alreadyExists) {
-  setFeedback(`"${number}" is already exist.`, false);
+  setFeedback(`"${number}" already exists.`, false);
   trackingInput.focus();
   return;
 }
@@ -1739,6 +1826,47 @@ document.getElementById('closePrivacyBtn').addEventListener('click', () => {
 });
 privacyModal.addEventListener('click', (e) => {
   if (e.target === privacyModal) privacyModal.classList.remove('open');
+});
+
+  const howToModal = document.getElementById('howToModal');
+document.getElementById('openHowToLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  howToModal.classList.add('open');
+});
+  document.getElementById('openHowToLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  howToModal.classList.add('open');
+  scaleTabletModal();   // add this line to your EXISTING listener, then delete the separate one
+});
+
+document.getElementById('closeHowToBtn').addEventListener('click', () => {
+  howToModal.classList.remove('open');
+});
+howToModal.addEventListener('click', (e) => {
+  if (e.target === howToModal) howToModal.classList.remove('open');
+});
+function scaleTabletModal() {
+  const overlay = document.getElementById('howToModal');
+  if (!overlay) return;
+  const wrap = overlay.querySelector('.tablet-view-wrap');
+  if (!wrap) return;
+
+  // Scale 768px design width down to fit the actual viewport
+  const vw = window.innerWidth || document.documentElement.clientWidth;
+  const scale = Math.min(1, vw / 768);
+  wrap.style.transform = `scale(${scale})`;
+}
+
+// Scale when the modal opens
+document.getElementById('openHowToLink').addEventListener('click', () => {
+  scaleTabletModal();
+});
+
+// Re-scale on rotation / resize while the modal is open
+window.addEventListener('resize', () => {
+  if (document.getElementById('howToModal').classList.contains('open')) {
+    scaleTabletModal();
+  }
 });
 
     function copyToClipboard(code, onDone) {
