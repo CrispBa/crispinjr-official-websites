@@ -1242,7 +1242,16 @@ gap: 5px;
 
 </div>
   <script>
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbysmWMs5EanZ2pzuWV1RmalkX0YKQdVP26m_vVwRj21vxZWxHRf9_3BS0sa-k8zXfD0/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzSnzsjZ8ZWE07fHBKsiBhh6d0fCYFmS3uPM4fV0qWD5sjGGWmz3qMVpfCkVjq8r3ugOA/exec";
+
+function getSessionId() {
+  let id = sessionStorage.getItem("cbTranslatorSessionId");
+  if (!id) {
+    id = "sess_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+    sessionStorage.setItem("cbTranslatorSessionId", id);
+  }
+  return id;
+}
 
 function getDeviceModel() {
   const ua = navigator.userAgent;
@@ -1275,49 +1284,87 @@ async function hasRealInternet() {
   }
 }
 
-async function sendVisitStatus(status) {
-  try {
-    const response = await fetch(APPS_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        action: 'updateTranslatorStatus',
-        status: status,
-        deviceModel: getDeviceModel()
-      }),
-      keepalive: true
-    });
-    const result = await response.json();
-    console.log('[VISITOR_STATUS]', status, result);
-  } catch (err) {
-    console.warn('[VISITOR_STATUS] Failed:', err);
+function sendVisitStatus(status) {
+  const payload = JSON.stringify({
+    action: 'updateTranslatorStatus',
+    status: status,
+    deviceModel: getDeviceModel(),
+    sessionId: getSessionId()
+  });
+
+  // sendBeacon is reliable when closing/leaving a tab
+  if (status === 'Offline' && navigator.sendBeacon) {
+    const blob = new Blob([payload], { type: 'text/plain;charset=utf-8' });
+    if (navigator.sendBeacon(APPS_SCRIPT_URL, blob)) {
+      console.log('[VISITOR_STATUS] Beacon sent:', status);
+      return Promise.resolve();
+    }
   }
+
+  return fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: payload,
+    keepalive: true
+  })
+    .then(res => res.json())
+    .then(result => console.log('[VISITOR_STATUS]', status, result))
+    .catch(err => console.warn('[VISITOR_STATUS] Failed:', err));
 }
 
 let lastStatus = null;
 let lastSentAt = 0;
 
 async function logCurrentStatus(forceStatus = null) {
-  const status = forceStatus || ((await hasRealInternet()) ? 'Online' : 'Offline');
+  let status = forceStatus;
+  if (!status) {
+    status = (await hasRealInternet()) ? 'Online' : 'Offline';
+  } else if (status === 'Online') {
+    const online = await hasRealInternet();
+    if (!online) status = 'Offline';
+  }
+
   const now = Date.now();
-  if (status === lastStatus && (now - lastSentAt) < 1500) return;
+  if (status === lastStatus && (now - lastSentAt) < 1000) return;
   lastStatus = status;
   lastSentAt = now;
   await sendVisitStatus(status);
 }
 
+// Opened / active
 window.addEventListener('DOMContentLoaded', () => {
-  logCurrentStatus();
+  logCurrentStatus('Online');
+});
+
+// User switches away from tab / minimizes / leaves page -> Offline
+// User comes back to tab -> Online
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    logCurrentStatus('Offline');
+  } else if (document.visibilityState === 'visible') {
+    logCurrentStatus('Online');
+  }
+});
+
+window.addEventListener('pagehide', () => {
+  logCurrentStatus('Offline');
+});
+
+window.addEventListener('pageshow', () => {
+  if (document.visibilityState === 'visible') {
+    logCurrentStatus('Online');
+  }
 });
 
 window.addEventListener('online', () => {
-  logCurrentStatus('Online');
+  if (document.visibilityState === 'visible') {
+    logCurrentStatus('Online');
+  }
 });
 
 window.addEventListener('offline', () => {
   logCurrentStatus('Offline');
 });
-
 
     const textToTranslate   = document.getElementById('textToTranslate');
     const translatedText    = document.getElementById('translatedText');
