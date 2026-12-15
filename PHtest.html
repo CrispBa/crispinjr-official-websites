@@ -1466,7 +1466,7 @@ header {
   </main>    
 <script>
 
-const PARCELHUB_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwx48xNDN59H9y1KN9Vz6l9ZD8jHwvZiQg1hpN6kmPiA8YhFwtvcuGzGG3TbhaqqicxWQ/exec";
+const PARCELHUB_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwATbJud0B-fxRzMdhuIv5bI4FbgpSq5DJqo2Ag722q1j5n7MtvSZ96rOQ9nhITBALAlQ/exec";
 
 function getParcelHubSessionId() {
   let id = sessionStorage.getItem("parcelHubSessionId");
@@ -1477,41 +1477,101 @@ function getParcelHubSessionId() {
   return id;
 }
 
-let lastParcelHubSentAt = 0;
+async function hasParcelHubInternet() {
+  if (!navigator.onLine) return false;
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4000);
+    await fetch("https://www.google.com/favicon.ico?nocache=" + Date.now(), {
+      method: "HEAD",
+      mode: "no-cors",
+      cache: "no-store",
+      signal: controller.signal
+    });
+    clearTimeout(timeout);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 
-function sendParcelHubOnline() {
-  const now = Date.now();
-  if (now - lastParcelHubSentAt < 1000) return;
-  lastParcelHubSentAt = now;
-
+function sendParcelHubStatus(status) {
   const payload = JSON.stringify({
     action: "updateParcelHubStatus",
-    status: "Online",
+    status: status,
     sessionId: getParcelHubSessionId()
   });
 
-  fetch(PARCELHUB_APPS_SCRIPT_URL, {
+  if (status === "Offline" && navigator.sendBeacon) {
+    const blob = new Blob([payload], { type: "text/plain;charset=utf-8" });
+    if (navigator.sendBeacon(PARCELHUB_APPS_SCRIPT_URL, blob)) {
+      return Promise.resolve();
+    }
+  }
+
+  return fetch(PARCELHUB_APPS_SCRIPT_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: payload
+    body: payload,
+    keepalive: true
   })
-    .then(res => res.text())
-    .then(text => console.log("[PARCELHUB_STATUS]", text))
+    .then(res => res.json())
+    .then(result => console.log("[PARCELHUB_STATUS]", status, result))
     .catch(err => console.warn("[PARCELHUB_STATUS] Failed:", err));
 }
-sendParcelHubOnline();
+
+let lastParcelHubStatus = null;
+let lastParcelHubSentAt = 0;
+
+async function logParcelHubStatus(forceStatus = null) {
+  let status = forceStatus;
+  if (!status) {
+    status = (await hasParcelHubInternet()) ? "Online" : "Offline";
+  } else if (status === "Online") {
+    const online = await hasParcelHubInternet();
+    if (!online) status = "Offline";
+  }
+
+  const now = Date.now();
+  if (status === lastParcelHubStatus && (now - lastParcelHubSentAt) < 1000) return;
+  lastParcelHubStatus = status;
+  lastParcelHubSentAt = now;
+  await sendParcelHubStatus(status);
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  logParcelHubStatus("Online");
+});
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") {
-    sendParcelHubOnline();
+  if (document.visibilityState === "hidden") {
+    logParcelHubStatus("Offline");
+  } else if (document.visibilityState === "visible") {
+    logParcelHubStatus("Online");
   }
+});
+
+window.addEventListener("pagehide", () => {
+  logParcelHubStatus("Offline");
 });
 
 window.addEventListener("pageshow", () => {
   if (document.visibilityState === "visible") {
-    sendParcelHubOnline();
+    logParcelHubStatus("Online");
   }
 });
+
+window.addEventListener("online", () => {
+  if (document.visibilityState === "visible") {
+    logParcelHubStatus("Online");
+  }
+});
+
+window.addEventListener("offline", () => {
+  logParcelHubStatus("Offline");
+});
+
+
 const LAST_EMBED_KEY = 'parcelHubLastEmbed';
 
 function saveLastEmbed(data) {
