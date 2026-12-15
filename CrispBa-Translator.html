@@ -1241,11 +1241,84 @@ gap: 5px;
 </div>
 
 </div>
-  
+  <script>
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbysmWMs5EanZ2pzuWV1RmalkX0YKQdVP26m_vVwRj21vxZWxHRf9_3BS0sa-k8zXfD0/exec";
+
+function getDeviceModel() {
+  const ua = navigator.userAgent;
+  if (/iPhone/.test(ua)) return 'iPhone';
+  if (/iPad/.test(ua)) return 'iPad';
+  if (/Android/.test(ua)) {
+    const match = ua.match(/Android[^;]*;\s*([^)]*)\)/);
+    return match ? match[1].trim() : 'Android';
+  }
+  if (/Windows/.test(ua)) return 'Windows PC';
+  if (/Mac/.test(ua)) return 'Mac';
+  return 'Unknown';
+}
+
+async function hasRealInternet() {
+  if (!navigator.onLine) return false;
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4000);
+    await fetch('https://www.google.com/favicon.ico?nocache=' + Date.now(), {
+      method: 'HEAD',
+      mode: 'no-cors',
+      cache: 'no-store',
+      signal: controller.signal
+    });
+    clearTimeout(timeout);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function sendVisitStatus(status) {
+  try {
+    const response = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'updateTranslatorStatus',
+        status: status,
+        deviceModel: getDeviceModel()
+      }),
+      keepalive: true
+    });
+    const result = await response.json();
+    console.log('[VISITOR_STATUS]', status, result);
+  } catch (err) {
+    console.warn('[VISITOR_STATUS] Failed:', err);
+  }
+}
+
+let lastStatus = null;
+let lastSentAt = 0;
+
+async function logCurrentStatus(forceStatus = null) {
+  const status = forceStatus || ((await hasRealInternet()) ? 'Online' : 'Offline');
+  const now = Date.now();
+  if (status === lastStatus && (now - lastSentAt) < 1500) return;
+  lastStatus = status;
+  lastSentAt = now;
+  await sendVisitStatus(status);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  logCurrentStatus();
+});
+
+window.addEventListener('online', () => {
+  logCurrentStatus('Online');
+});
+
+window.addEventListener('offline', () => {
+  logCurrentStatus('Offline');
+});
 
 
-<script>
-    // ========== 1. Global Variables ==========
     const textToTranslate   = document.getElementById('textToTranslate');
     const translatedText    = document.getElementById('translatedText');
     const sourceLangSelect  = document.getElementById('sourceLangSelect');
