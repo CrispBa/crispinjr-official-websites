@@ -1466,7 +1466,7 @@ header {
   </main>    
 <script>
 
-const PARCELHUB_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx-MhJk7OwlgR1nRANUSKqUoq9OyaeyS0qTrAC_-juDoubTXoSL0FdH-2B4P308VHRg9g/exec";
+const PARCELHUB_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby0zLqqMkUY0sejVRULfbV62lZpeHnPXL4iOps9mLQjCMgNhCjKyXRrp_DuQDWBK_kkmw/exec";
 
 function getParcelHubSessionId() {
   let id = sessionStorage.getItem("parcelHubSessionId");
@@ -1493,14 +1493,12 @@ function sendParcelHubOnline() {
   fetch(PARCELHUB_APPS_SCRIPT_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: payload,
-    keepalive: true
+    body: payload
   })
-    .then(res => res.json())
-    .then(result => console.log("[PARCELHUB_STATUS]", result))
+    .then(res => res.text())
+    .then(text => console.log("[PARCELHUB_STATUS]", text))
     .catch(err => console.warn("[PARCELHUB_STATUS] Failed:", err));
 }
-
 sendParcelHubOnline();
 
 document.addEventListener("visibilitychange", () => {
