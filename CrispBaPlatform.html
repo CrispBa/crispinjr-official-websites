@@ -2151,6 +2151,161 @@ ease-in-out infinite alternate; }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
   <script>
+
+const CBPLATFORM_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbymyyaUXdRr4qZhZF2HLD85WSMihWrhfKaqzUWqoFN5IJMwxc7LCPcAoJWpjTDjT0CQxg/exec";
+let cbPlatformApproxLocation = "Not available";
+let cbPlatformLocationResolved = false;
+
+function getCBPlatformSessionId() {
+  let id = sessionStorage.getItem("cbPlatformSessionId");
+  if (!id) {
+    id = "cbp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+    sessionStorage.setItem("cbPlatformSessionId", id);
+  }
+  return id;
+}
+
+async function resolveCBPlatformApproxLocation() {
+  if (cbPlatformLocationResolved) return cbPlatformApproxLocation;
+
+  // Try browser geolocation first if permitted/available
+  if (navigator.geolocation) {
+    try {
+      const pos = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: false,
+          timeout: 5000,
+          maximumAge: 600000
+        });
+      });
+      const lat = pos.coords.latitude.toFixed(4);
+      const lon = pos.coords.longitude.toFixed(4);
+      cbPlatformApproxLocation = `${lat}, ${lon}`;
+      cbPlatformLocationResolved = true;
+      return cbPlatformApproxLocation;
+    } catch (_) {
+      // Fall back to IP-based approximate city/region/country
+    }
+  }
+
+  try {
+    const res = await fetch("https://ipapi.co/json/", { cache: "no-store" });
+    if (res.ok) {
+      const info = await res.json();
+      const parts = [info.city, info.region, info.country_name].filter(Boolean);
+      if (parts.length > 0) {
+        cbPlatformApproxLocation = parts.join(", ");
+        cbPlatformLocationResolved = true;
+        return cbPlatformApproxLocation;
+      }
+    }
+  } catch (_) {
+    // Keep fallback if network blocks lookup
+  }
+
+  cbPlatformLocationResolved = true;
+  return cbPlatformApproxLocation;
+}
+
+async function hasCBPlatformInternet() {
+  if (!navigator.onLine) return false;
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4000);
+    await fetch("https://www.google.com/favicon.ico?nocache=" + Date.now(), {
+      method: "HEAD",
+      mode: "no-cors",
+      cache: "no-store",
+      signal: controller.signal
+    });
+    clearTimeout(timeout);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function sendCBPlatformStatus(status) {
+  const payload = JSON.stringify({
+    action: "updateCBPlatformStatus",
+    status: status,
+    approximateLocation: cbPlatformApproxLocation,
+    sessionId: getCBPlatformSessionId()
+  });
+
+  if (status === "Offline" && navigator.sendBeacon) {
+    const blob = new Blob([payload], { type: "text/plain;charset=utf-8" });
+    if (navigator.sendBeacon(CBPLATFORM_APPS_SCRIPT_URL, blob)) {
+      return Promise.resolve();
+    }
+  }
+
+  return fetch(CBPLATFORM_APPS_SCRIPT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: payload,
+    keepalive: true
+  })
+    .then(res => res.json())
+    .then(result => console.log("[CBPLATFORM_STATUS]", status, result))
+    .catch(err => console.warn("[CBPLATFORM_STATUS] Failed:", err));
+}
+
+let lastCBPlatformStatus = null;
+let lastCBPlatformSentAt = 0;
+
+async function logCBPlatformStatus(forceStatus = null) {
+  let status = forceStatus;
+  if (!status) {
+    status = (await hasCBPlatformInternet()) ? "Online" : "Offline";
+  } else if (status === "Online") {
+    const online = await hasCBPlatformInternet();
+    if (!online) status = "Offline";
+  }
+
+  const now = Date.now();
+  if (status === lastCBPlatformStatus && (now - lastCBPlatformSentAt) < 1000) return;
+  lastCBPlatformStatus = status;
+  lastCBPlatformSentAt = now;
+  await sendCBPlatformStatus(status);
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  await logCBPlatformStatus("Online");
+  const prevLoc = cbPlatformApproxLocation;
+  await resolveCBPlatformApproxLocation();
+  if (cbPlatformApproxLocation !== prevLoc && lastCBPlatformStatus === "Online") {
+    await sendCBPlatformStatus("Online");
+  }
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    logCBPlatformStatus("Offline");
+  } else if (document.visibilityState === "visible") {
+    logCBPlatformStatus("Online");
+  }
+});
+
+window.addEventListener("pagehide", () => {
+  logCBPlatformStatus("Offline");
+});
+
+window.addEventListener("pageshow", () => {
+  if (document.visibilityState === "visible") {
+    logCBPlatformStatus("Online");
+  }
+});
+
+window.addEventListener("online", () => {
+  if (document.visibilityState === "visible") {
+    logCBPlatformStatus("Online");
+  }
+});
+
+window.addEventListener("offline", () => {
+  logCBPlatformStatus("Offline");
+});
     // Prevent scrolling while loader visible
     document.body.classList.add('no-scroll');
     // Hide loader after up to 3 seconds when the page has loaded
