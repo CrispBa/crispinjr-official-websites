@@ -271,6 +271,10 @@
     .status-bar { flex-wrap: wrap; row-gap: 8px; }
     .btn-stop { margin-left: auto; }
     .card { padding: 26px 22px; border-radius: 18px; }
+      .card:last-of-type {
+    margin-bottom: 0;
+}
+
     header h1 { font-size: clamp(1.8rem, 4.5vw, 2.4rem); }
     .header-pills { gap: 8px; }
     #translationHistory { max-height: 240px; }
@@ -780,6 +784,8 @@ gap: 5px;
             .text-area-group {
                 grid-template-columns: 1fr;
             }
+          .modal-body { padding: 16px; font-size: 0.88rem; }
+
             .swap-divider {
                 display: flex;
                 align-items: center;
@@ -821,6 +827,110 @@ gap: 5px;
             }
             .swap-divider svg { width: 18px; height: 18px; }
         }
+      /* ---------- Footer ---------- */
+.site-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 0 0;
+    color: var(--text-light);
+    font-size: 0.85rem;
+    text-align: center;
+    animation: fadeUp 0.7s ease both;
+}
+.footer-brand {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--text);
+}
+.footer-links {
+    display: flex;
+    gap: 5px;
+     font-size: 0.40rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.footer-links a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+    transition: var(--transition);
+}
+.footer-links a:hover { text-decoration: underline; }
+.footer-copy { font-size: 0.60rem; opacity: 0.7; white-space: nowrap; }
+
+/* ---------- Modal ---------- */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(7, 11, 20, 0.55);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.25s ease both;
+}
+.modal-overlay[hidden] { display: none; }
+.modal-card {
+    background: var(--card);
+    backdrop-filter: blur(24px) saturate(1.4);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 640px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    animation: fadeUp 0.3s ease both;
+}
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+}
+.modal-title {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+.modal-close {
+    background: var(--primary-soft);
+    border: none;
+    color: var(--text);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: var(--transition);
+    line-height: 1;
+}
+.modal-close:hover { background: var(--primary); color: #fff; }
+.modal-body {
+    padding: 22px 24px;
+    overflow-y: auto;
+    color: var(--text-light);
+    font-size: 0.92rem;
+    line-height: 1.7;
+}
+.modal-body h3 {
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    margin: 18px 0 8px;
+}
+.modal-body h3:first-child { margin-top: 0; }
+.modal-body p { margin-bottom: 10px; }
+.modal-body ul { padding-left: 20px; margin-bottom: 10px; }
+.modal-body li { margin-bottom: 5px; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
     </style>
 <base target="_blank">
 <base target="_blank">
@@ -1110,8 +1220,29 @@ gap: 5px;
             </div>
         </div>
     </div>
+<footer class="site-footer">
+    <span class="footer-brand">CrispBa Translator</span>
+    <nav class="footer-links">
+        <u><a href="#" id="openPrivacy">Privacy Policy</a></u>
+        <u><a href="#" id="openTerms">Terms of Service</a></u>
+        <u><a href="#" id="openAbout">About</a></u>
+    </nav>
+    <span class="footer-copy">&copy; 2026 CrispBa. All rights reserved.</span>
+</footer>
+  <!-- ========== LEGAL MODAL ========== -->
+<div class="modal-overlay" id="legalModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+        <div class="modal-header">
+            <h2 class="modal-title" id="modalTitle">Privacy Policy</h2>
+            <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
 
 </div>
+  
+
 
 <script>
     // ========== 1. Global Variables ==========
@@ -1516,6 +1647,97 @@ localStorage.setItem(BACKUP_KEY, JSON.stringify(trimmed));
     clearHistoryBtn.addEventListener('click', () => {
         clearSavedHistory();
     });
+
+  // ========== 9. Legal / About Modals ==========
+const legalModal  = document.getElementById('legalModal');
+const modalTitle  = document.getElementById('modalTitle');
+const modalBody   = document.getElementById('modalBody');
+const modalClose  = document.getElementById('modalClose');
+
+const MODAL_CONTENT = {
+    privacy: {
+        title: 'Privacy Policy',
+        html: `
+            <p><em>Last updated: December 2026</em></p>
+            <h3>1. Information We Process</h3>
+            <p>CrispBa Translator processes the text, voice input, and images you provide solely to perform translation, speech recognition, and OCR. This data is processed in real time and is <strong>not stored on any server</strong>.</p>
+            <h3>2. Local Storage</h3>
+            <p>Your translation history and theme preference are saved only in your browser's localStorage. This data never leaves your device and you can clear it at any time using the Clear button.</p>
+            <h3>3. Third-Party Services</h3>
+            <ul>
+                <li><strong>Google Translate API</strong> — text you submit is sent to Google to generate translations.</li>
+                <li><strong>Speech Recognition</strong> — voice input is processed by your browser's built-in speech engine (e.g., Google Chrome's service).</li>
+                <li><strong>Tesseract.js</strong> — OCR runs locally in your browser; images are not uploaded by us.</li>
+                <li><strong>Advertising network</strong> — this site displays ads served by a third-party network, which may use cookies.</li>
+            </ul>
+            <h3>4. Data We Never Collect</h3>
+            <p>We do not collect names, emails, accounts, or personal identifiers. We do not use analytics trackers.</p>
+            <h3>5. Contact</h3>
+            <p>For privacy questions, contact the site owner via the CrispBa official channels.</p>
+        `
+    },
+    terms: {
+        title: 'Terms of Service',
+        html: `
+            <p><em>Last updated: December 2026</em></p>
+            <h3>1. Acceptance</h3>
+            <p>By using CrispBa Translator, you agree to these Terms of Service. If you do not agree, please do not use the service.</p>
+            <h3>2. Service Description</h3>
+            <p>CrispBa Translator provides machine-based translation, voice input, text-to-speech, and image-to-text (OCR) tools "as is" and "as available."</p>
+            <h3>3. Acceptable Use</h3>
+            <ul>
+                <li>Do not use the service for any unlawful purpose.</li>
+                <li>Do not upload images or content you do not have the right to process.</li>
+                <li>Do not attempt to disrupt, reverse-engineer, or overload the service.</li>
+            </ul>
+            <h3>4. No Warranties</h3>
+            <p>Translations are generated automatically and may contain errors. We make no guarantee of accuracy, reliability, or availability. Do not rely on translations for medical, legal, or emergency purposes.</p>
+            <h3>5. Limitation of Liability</h3>
+            <p>To the maximum extent permitted by law, CrispBa shall not be liable for any damages arising from use or inability to use the service.</p>
+            <h3>6. Changes</h3>
+            <p>We may update these terms at any time. Continued use of the service constitutes acceptance of the updated terms.</p>
+        `
+    },
+    about: {
+        title: 'About CrispBa Translator',
+        html: `
+            <p>CrispBa Translator is a free, all-in-one language workspace built with modern web technologies.</p>
+            <h3>Features</h3>
+            <ul>
+                <li>Real-time translation across 50+ languages</li>
+                <li>Voice input using browser speech recognition</li>
+                <li>Image-to-text extraction powered by Tesseract.js OCR</li>
+                <li>Text-to-speech audio output</li>
+                <li>Translation history saved privately in your browser</li>
+            </ul>
+            <h3>Technology</h3>
+            <p>Built with vanilla HTML, CSS, and JavaScript — no accounts, no sign-ups, no tracking. Translation is powered by the Google Translate engine, and OCR runs entirely in your browser.</p>
+            <h3>Privacy First</h3>
+            <p>Everything you type or translate stays on your device except the text sent to the translation engine. See our Privacy Policy for details.</p>
+        `
+    }
+};
+
+function openModal(key) {
+    const content = MODAL_CONTENT[key];
+    if (!content) return;
+    modalTitle.textContent = content.title;
+    modalBody.innerHTML = content.html;
+    legalModal.hidden = false;
+}
+
+document.getElementById('openPrivacy').addEventListener('click', e => { e.preventDefault(); openModal('privacy'); });
+document.getElementById('openTerms').addEventListener('click', e => { e.preventDefault(); openModal('terms'); });
+document.getElementById('openAbout').addEventListener('click', e => { e.preventDefault(); openModal('about'); });
+
+modalClose.addEventListener('click', () => { legalModal.hidden = true; });
+legalModal.addEventListener('click', e => {
+    if (e.target === legalModal) legalModal.hidden = true;   // click outside to close
+});
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') legalModal.hidden = true;        // Esc to close
+});
+
 </script>
 
 </body>
