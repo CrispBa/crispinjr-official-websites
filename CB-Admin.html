@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Active Users Dashboard</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --text:#1a1d29; --muted:#6b7280;
+    --blue:#4a90d9; --blue2:#e8f1fd; --green:#22c55e; --red:#ef4444;
+    --border:#e5e7eb; --shadow:0 8px 24px rgba(0,0,0,.08);
+  }
+  body.dark{
+    --bg:#0f1220; --card:#181c2e; --text:#f3f4f6; --muted:#9ca3af;
+    --blue2:#232a4a; --border:#2b3152; --shadow:0 8px 24px rgba(0,0,0,.45);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+  body{
+    background:var(--bg);color:var(--text);min-height:100vh;
+    transition:background .3s,color .3s;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(74,144,217,.08) 0%, transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(139,92,246,.07) 0%, transparent 45%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
+
+  /* ══════════════════════════════════════════════
+     UIVERSE.IO LOADER (ring spinner by AqFox)
+     ══════════════════════════════════════════════ */
+  .uiverse-loader{
+    width:56px;height:56px;
+    border:6px solid var(--blue2);
+    border-bottom-color:#4a90d9;
+    border-radius:50%;display:inline-block;box-sizing:border-box;
+    animation:rotation 1s linear infinite;
+  }
+  .uiverse-loader.sm{width:20px;height:20px;border-width:3px;border-bottom-color:#fff;border-top-color:#fff}
+  @keyframes rotation{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+  /* ── Fullscreen preloader ─────────── */
+  #preloader{
+    position:fixed;inset:0;z-index:200;background:var(--bg);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    transition:opacity .5s,visibility .5s;
+  }
+  #preloader.hide{opacity:0;visibility:hidden}
+  #preloader p{color:var(--muted);font-size:.85rem;letter-spacing:2px;text-transform:uppercase;animation:pulse 1.6s infinite}
+
+  /* ══════════════════════════════════════════════
+     LOGIN PAGE
+     ══════════════════════════════════════════════ */
+  #loginOverlay{
+    position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;
+    background:var(--bg);padding:16px;overflow:auto;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(74,144,217,.10) 0%, transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(139,92,246,.09) 0%, transparent 45%);
+    transition:opacity .45s,visibility .45s;
+  }
+  #loginOverlay.hide{opacity:0;visibility:hidden}
+  .login-card{
+    width:100%;max-width:400px;background:var(--card);border:1px solid var(--border);
+    border-radius:22px;padding:34px 30px;box-shadow:var(--shadow);
+    animation:popIn .5s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  .login-card.shake{animation:shake .45s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+  .login-logo{
+    width:72px;height:72px;margin:0 auto 14px;border-radius:20px;
+    background:linear-gradient(135deg,var(--blue),#8b5cf6);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 24px rgba(74,144,217,.35);
+    animation:float 3.5s ease-in-out infinite;
+  }
+  .login-logo svg{width:40px;height:40px}
+  .login-title{text-align:center;font-size:1.25rem;margin-bottom:4px}
+  .login-sub{text-align:center;font-size:.8rem;color:var(--muted);margin-bottom:24px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:.78rem;font-weight:600;margin-bottom:6px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+  .input-wrap{position:relative}
+  .input-wrap > svg{
+    position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    width:18px;height:18px;stroke:var(--muted);pointer-events:none;
+  }
+  .input-wrap input{
+    width:100%;padding:12px 40px 12px 40px;border-radius:12px;border:1.5px solid var(--border);
+    background:var(--bg);color:var(--text);font-size:.92rem;outline:none;transition:border-color .2s,box-shadow .2s;
+  }
+  .input-wrap input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(74,144,217,.15)}
+  .eye-btn{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    background:none;border:none;cursor:pointer;padding:6px;color:var(--muted);
+  }
+  .eye-btn:hover{color:var(--blue)}
+  .eye-btn svg{width:19px;height:19px}
+  .row-between{display:flex;justify-content:space-between;align-items:center;margin:4px 0 20px;flex-wrap:wrap;gap:8px}
+  .remember{display:flex;align-items:center;gap:7px;font-size:.8rem;color:var(--muted);cursor:pointer}
+  .remember input{accent-color:var(--blue);width:15px;height:15px;cursor:pointer}
+  .forgot{font-size:.8rem;color:var(--blue);text-decoration:none;cursor:pointer;background:none;border:none;font-weight:600}
+  .forgot:hover{text-decoration:underline}
+  .btn-login{
+    width:100%;padding:13px;border-radius:12px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--blue),#3b7bc4);color:#fff;
+    font-size:.95rem;font-weight:700;letter-spacing:.5px;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    transition:filter .2s,transform .15s;box-shadow:0 8px 20px rgba(74,144,217,.35);
+  }
+  .btn-login:hover{filter:brightness(1.1)}
+  .btn-login:active{transform:scale(.97)}
+  .btn-login:disabled{opacity:.85;cursor:wait}
+  .login-error{
+    display:none;background:rgba(239,68,68,.12);color:var(--red);
+    font-size:.8rem;border-radius:10px;padding:10px 12px;margin-bottom:14px;text-align:center;
+  }
+  .login-error.show{display:block;animation:popIn .3s both}
+  .login-foot{text-align:center;margin-top:18px;font-size:.75rem;color:var(--muted)}
+
+  /* ── Forgot-password modal ────────── */
+  #fpModal{
+    position:fixed;inset:0;z-index:180;display:none;align-items:center;justify-content:center;
+    background:rgba(10,12,25,.55);backdrop-filter:blur(4px);padding:16px;
+  }
+  #fpModal.open{display:flex}
+  .fp-card{
+    width:100%;max-width:380px;background:var(--card);border:1px solid var(--border);
+    border-radius:20px;padding:28px 26px;box-shadow:var(--shadow);
+    animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  .fp-card h3{margin-bottom:6px;font-size:1.1rem}
+  .fp-card p{font-size:.82rem;color:var(--muted);margin-bottom:18px}
+  .fp-sent{display:none;text-align:center;padding:8px 0}
+  .fp-sent .check{
+    width:60px;height:60px;border-radius:50%;background:rgba(34,197,94,.15);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 14px;
+  }
+  .fp-sent .check svg{width:30px;height:30px;stroke:var(--green)}
+  .fp-actions{display:flex;gap:10px;margin-top:6px}
+  .btn-ghost{flex:1;background:var(--blue2);color:var(--text);border:1px solid var(--border)}
+  .btn-ghost:hover{filter:brightness(.97)}
+
+  /* ── Header ─────────────────────────── */
+  header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+  h1{font-size:clamp(1.15rem,4vw,1.4rem);animation:slideDown .5s ease both}
+  h1 small{display:block;font-size:.8rem;color:var(--muted);font-weight:400;margin-top:4px}
+  .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  button{cursor:pointer;border:none;border-radius:10px;padding:10px 16px;font-size:.9rem;font-weight:600;transition:.2s}
+  .btn-refresh{background:var(--blue);color:#fff}
+  .btn-refresh:hover{filter:brightness(1.1);transform:scale(1.05)}
+  .btn-refresh:active{transform:scale(.96)}
+  .btn-theme{background:var(--blue2);color:var(--text);border:1px solid var(--border)}
+  .btn-theme:hover{transform:rotate(15deg) scale(1.05)}
+  .btn-logout{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.3);padding:10px 14px}
+  .btn-logout:hover{background:rgba(239,68,68,.22)}
+  .status{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--green);animation:pulse 1.6s infinite}
+  .dot.err{background:var(--red)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @keyframes slideDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── Setup box ─────────────────────── */
+  .setup{background:var(--card);border:1px dashed var(--border);border-radius:14px;padding:14px 16px;margin-bottom:22px;font-size:.8rem;color:var(--muted);display:none;animation:slideDown .4s ease both}
+  .setup code{background:var(--blue2);padding:2px 6px;border-radius:6px;color:var(--text)}
+
+  /* ── Cards grid ────────────────────── */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  @media (max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:430px){.grid{grid-template-columns:1fr 1fr;gap:12px} .wrap{padding:16px 10px 40px}}
+  @media (max-width:330px){.grid{grid-template-columns:1fr}}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:18px;
+    padding:24px 16px;text-align:center;box-shadow:var(--shadow);
+    transition:background .3s,transform .25s,box-shadow .25s;
+    position:relative;overflow:hidden;
+    animation:popIn .5s cubic-bezier(.34,1.56,.64,1) both;
+    animation-delay:calc(var(--i) * .1s);
+  }
+  @keyframes popIn{from{opacity:0;transform:scale(.85) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  .card::before{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.25) 50%,transparent 70%);
+    transform:translateX(-120%);
+  }
+  .card:hover{transform:translateY(-5px);box-shadow:0 14px 32px rgba(0,0,0,.14)}
+  .card:hover::before{animation:shine .8s ease}
+  @keyframes shine{to{transform:translateX(120%)}}
+  .icon{
+    width:56px;height:56px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;
+    background:var(--blue2);border-radius:14px;
+    transition:transform .3s;
+  }
+  .card:hover .icon{transform:rotate(-6deg) scale(1.12)}
+  .icon svg{width:34px;height:34px}
+  .float{animation:float 3s ease-in-out infinite}
+  .spin{transform-origin:center;animation:spinSlow 8s linear infinite}
+  .bounce-soft{animation:bounceSoft 2.4s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes spinSlow{to{transform:rotate(360deg)}}
+  @keyframes bounceSoft{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  .card h2{
+    font-size:clamp(.7rem,2.4vw,.95rem);letter-spacing:1px;text-transform:uppercase;
+    background:var(--blue);color:#fff;padding:10px 6px;border-radius:10px;margin-bottom:18px;
+    box-shadow:0 4px 10px rgba(0,0,0,.15);
+  }
+  .num{font-size:clamp(2.2rem,8vw,3.4rem);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .num.bump{animation:bump .4s}
+  @keyframes bump{0%{transform:scale(.7);opacity:.4}100%{transform:scale(1);opacity:1}}
+  .sub{font-size:.72rem;color:var(--muted);margin-top:14px;letter-spacing:2px}
+
+  /* ── Loading skeleton ──────────────── */
+  .skeleton{position:relative;overflow:hidden;color:transparent!important;user-select:none}
+  .skeleton *{visibility:hidden}
+  .skeleton::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent,var(--blue2) 50%,transparent);
+    background-size:200% 100%;
+    animation:shimmer 1.2s linear infinite;
+  }
+  @keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+
+  .updated{margin-top:22px;text-align:center;font-size:.78rem;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- ══ Preloader (uiverse.io style) ══ -->
+<div id="preloader">
+  <span class="uiverse-loader"></span>
+  <p>Loading Dashboard</p>
+</div>
+
+<!-- ══ Login Page ══ -->
+<div id="loginOverlay">
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <div class="login-logo">
+      <svg viewBox="0 0 48 48" fill="none">
+        <rect x="6" y="10" width="36" height="26" rx="4" stroke="#fff" stroke-width="2.5"/>
+        <path d="M6 18h36" stroke="#fff" stroke-width="2.5"/>
+        <path class="bounce-soft" d="M14 26h12M14 30h18" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="login-title">Welcome back 👋</div>
+    <div class="login-sub">Sign in to Active Users Dashboard</div>
+
+    <div class="login-error" id="loginError">Please enter your username/email and password.</div>
+
+    <div class="field">
+      <label for="userInput">Username / Email</label>
+      <div class="input-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+        <input type="text" id="userInput" placeholder="e.g. admin or you@email.com" required>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="passInput">Password</label>
+      <div class="input-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <input type="password" id="passInput" placeholder="••••••••" required>
+        <button type="button" class="eye-btn" id="eyeBtn" title="Show / hide password">
+          <svg id="eyeOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+          <svg id="eyeClosed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M3 3l18 18M10.5 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.7 3.4M6.6 6.6C4 8.4 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.4 4-1"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="row-between">
+      <label class="remember"><input type="checkbox" id="rememberMe"> Remember me</label>
+      <button type="button" class="forgot" id="forgotLink">Forgot password?</button>
+    </div>
+
+    <button type="submit" class="btn-login" id="loginBtn">
+      <span id="loginBtnText">🔒 Sign In</span>
+    </button>
+    <div class="login-foot">CBPlatform · Parcel Hub · CBTranslator · Bible Quest</div>
+  </form>
+</div>
+
+<!-- ══ Forgot Password Modal ══ -->
+<div id="fpModal">
+  <div class="fp-card">
+    <div id="fpForm">
+      <h3>🔑 Reset password</h3>
+      <p>Enter your account email and we'll send you a reset link.</p>
+      <div class="field">
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          <input type="email" id="fpEmail" placeholder="you@email.com" style="padding-left:40px;padding-right:14px">
+        </div>
+      </div>
+      <div class="fp-actions">
+        <button class="btn-ghost" id="fpCancel">Cancel</button>
+        <button class="btn-login" style="flex:1" id="fpSend">Send Link</button>
+      </div>
+    </div>
+    <div class="fp-sent" id="fpSent">
+      <div class="check">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+      </div>
+      <h3>Check your inbox 📬</h3>
+      <p style="margin:8px 0 0" id="fpSentMsg">A reset link is on its way.</p>
+      <div class="fp-actions"><button class="btn-ghost" id="fpDone" style="margin-top:16px">Done</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <header>
+    <h1>📊 Active Users Dashboard
+      <small>CBPlatform · Parcel Hub · CBTranslator · Bible Quest</small>
+    </h1>
+    <div class="controls">
+      <span class="status"><span class="dot" id="dot"></span><span id="statusText">Live</span></span>
+      <button class="btn-refresh" onclick="loadData()">↻ Refresh</button>
+      <button class="btn-theme" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      <button class="btn-logout" onclick="logout()">⏻ Logout</button>
+    </div>
+  </header>
+
+  <div class="setup" id="setupBox">
+    ⚠️ No Google Apps Script URL set — showing demo values.
+    To go live: deploy your Apps Script web app (see instructions in the code comments) and paste its URL into <code>SCRIPT_URL</code> below.
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="updated" id="updated"></div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   HOW TO CONNECT YOUR GOOGLE SHEETS
+   1) Open your Google Sheet → Extensions → Apps Script.
+   2) Replace the code with this, then Deploy → New deployment →
+      Web app (execute: Anyone):
+   ─────────────────────────────────────────────────────────
+   function doGet(e) {
+     var ss = SpreadsheetApp.getActiveSpreadsheet();
+     var tabs = { "CBPlatform": "CBPlatform", "ParcelHubPH": "Parcel Hub", "CBTranslator": "CBTranslator", "BibleQuest": "Bible Quest" };
+     var out = {};
+     for (var key in tabs) {
+       var sh = ss.getSheetByName(tabs[key]);
+       if (!sh) { out[key] = 0; continue; }
+       var last = sh.getLastRow();
+       var label = sh.getRange(last, 1).getValue();      // ACTIVE USERS
+       var val   = sh.getRange(last - 1, 1).getValue();  // number above it
+       out[key] = (label == "ACTIVE USERS" && !isNaN(val)) ? Number(val) : 0;
+     }
+     return ContentService.createTextOutput(JSON.stringify(out))
+       .setMimeType(ContentService.MimeType.JSON);
+   }
+   3) Paste the /exec URL below:
+   ═══════════════════════════════════════════════════════════ */
+const SCRIPT_URL = ""; // ← paste your Apps Script Web App URL here
+
+/* ── Animated SVG icons per app ─────────────────────────────── */
+const ICONS = {
+  CBPlatform: `
+    <svg viewBox="0 0 48 48" fill="none">
+      <rect x="8" y="16" width="32" height="24" rx="3" stroke="#4a90d9" stroke-width="2.5"/>
+      <path class="bounce-soft" d="M8 20h32" stroke="#4a90d9" stroke-width="2.5"/>
+      <path d="M18 16v6M30 16v6" stroke="#4a90d9" stroke-width="2.5" stroke-linecap="round"/>
+      <path class="float" d="M20 30h8M20 34h12" stroke="#4a90d9" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
+  ParcelHubPH: `
+    <svg viewBox="0 0 48 48" fill="none">
+      <rect x="10" y="12" width="28" height="26" rx="3" stroke="#f97316" stroke-width="2.5"/>
+      <path d="M10 20h28M24 12v26" stroke="#f97316" stroke-width="2.5"/>
+      <circle class="bounce-soft" cx="24" cy="26" r="4" fill="#f97316"/>
+      <path class="float" d="M34 6c2 2 2 3 0 5M38 4c2.5 2.5 2.5 4 0 7" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
+    </svg>`,
+  CBTranslator: `
+    <svg viewBox="0 0 48 48" fill="none">
+      <g class="spin">
+        <circle cx="24" cy="24" r="17" stroke="#8b5cf6" stroke-width="2.5"/>
+        <path d="M7 24h34M24 7c-6 5-6 29 0 34c6-5 6-29 0-34z" stroke="#8b5cf6" stroke-width="2.5"/>
+      </g>
+      <path class="bounce-soft" d="M16 39l3-8M14 35h7" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round"/>
+      <path class="float" d="M30 35h10M32 32l6 6M38 32l-6 6" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" opacity=".85"/>
+    </svg>`,
+  BibleQuest: `
+    <svg viewBox="0 0 48 48" fill="none">
+      <path d="M24 10c-4-4-11-4-14-2v28c3-2 10-2 14 2c4-4 11-4 14-2V8c-3-2-10-2-14 2z" stroke="#0d9488" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M24 10v28" stroke="#0d9488" stroke-width="2.5"/>
+      <path class="bounce-soft" d="M24 18v8M20 22h8" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/>
+      <path class="float" d="M30 14h6M30 18h4M30 30h6M30 34h4" stroke="#0d9488" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    </svg>`
+};
+
+const sheets = [
+  { key:"CBPlatform",  name:"CB Platform 📦",  color:"#4a90d9", demo: 5 },
+  { key:"ParcelHubPH", name:"Parcel Hub 🇵🇭", color:"#f97316", demo: 0 },
+  { key:"CBTranslator",name:"CB Translator 🌐", color:"#8b5cf6", demo: 0 },
+  { key:"BibleQuest",  name:"Bible Quest ✝️",  color:"#0d9488", demo: 0 }
+];
+let prev = {};
+
+/* ── Count-up animation ─────────────────────────────────────── */
+function countUp(el, from, to){
+  if (from === undefined || from === to){ el.textContent = to; return; }
+  const dur = 600, t0 = performance.now();
+  (function step(t){
+    const p = Math.min((t - t0) / dur, 1);
+    el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+}
+
+function render(data, animate){
+  const grid = document.getElementById("grid");
+  grid.innerHTML = sheets.map((s, i)=>{
+    const val = (data && data[s.key] !== undefined) ? data[s.key] : s.demo;
+    const changed = prev[s.key] !== undefined && prev[s.key] !== val;
+    const bump = (animate && changed) ? " bump" : "";
+    return `<div class="card" style="--i:${i}">
+      <div class="icon">${ICONS[s.key]}</div>
+      <h2 style="background:${s.color}">${s.name}</h2>
+      <div class="num${bump}" data-key="${s.key}">${val}</div>
+      <div class="sub">ACTIVE USERS</div>
+    </div>`;
+  }).join("");
+  if (animate) sheets.forEach(s=>{
+    const el = grid.querySelector(`.num[data-key="${s.key}"]`);
+    if (el) countUp(el, prev[s.key], (data && data[s.key] !== undefined) ? data[s.key] : s.demo);
+  });
+  sheets.forEach(s=> prev[s.key] = (data && data[s.key] !== undefined) ? data[s.key] : s.demo);
+}
+
+/* ── Loading skeleton ───────────────────────────────────────── */
+function showLoading(){
+  const grid = document.getElementById("grid");
+  grid.innerHTML = sheets.map((s, i)=>`
+    <div class="card skeleton" style="--i:${i}">
+      <div class="icon"></div><h2>&nbsp;</h2><div class="num">0</div><div class="sub">&nbsp;</div>
+    </div>`).join("");
+}
+
+/* ── Theme toggle with memory ───────────────────────────────── */
+function toggleTheme(){
+  document.body.classList.toggle("dark");
+  localStorage.setItem("dashTheme", document.body.classList.contains("dark") ? "dark" : "light");
+  document.getElementById("themeBtn").textContent =
+    document.body.classList.contains("dark") ? "☀️" : "🌙";
+}
+if (localStorage.getItem("dashTheme") === "dark"){
+  document.body.classList.add("dark");
+}
+document.getElementById("themeBtn").textContent =
+  document.body.classList.contains("dark") ? "☀️" : "🌙";
+
+async function loadData(first){
+  const dot = document.getElementById("dot"), st = document.getElementById("statusText");
+  dot.classList.remove("err");
+  if (!SCRIPT_URL) {
+    document.getElementById("setupBox").style.display = "block";
+    render(null, !first);
+    st.textContent = "Demo mode";
+  } else {
+    st.innerHTML = '<span class="uiverse-loader sm"></span> Loading...';
+    if (!first) showLoading();
+    try {
+      const r = await fetch(SCRIPT_URL);
+      render(await r.json(), true);
+      st.textContent = "Live";
+    } catch(e) {
+      dot.classList.add("err"); st.textContent = "Connection failed";
+    }
+  }
+  document.getElementById("updated").textContent =
+    "Last checked: " + new Date().toLocaleTimeString();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LOGIN / AUTH (front-end demo — connect to your backend later)
+   ═══════════════════════════════════════════════════════════ */
+const loginOverlay = document.getElementById("loginOverlay");
+const loginForm    = document.getElementById("loginForm");
+const loginBtn     = document.getElementById("loginBtn");
+const loginBtnText = document.getElementById("loginBtnText");
+const loginError   = document.getElementById("loginError");
+const userInput    = document.getElementById("userInput");
+const passInput    = document.getElementById("passInput");
+const rememberMe   = document.getElementById("rememberMe");
+
+/* restore saved username if "remember me" was checked */
+if (localStorage.getItem("dashRemember") === "1"){
+  userInput.value = localStorage.getItem("dashUser") || "";
+  rememberMe.checked = true;
+}
+
+loginForm.addEventListener("submit", function(e){
+  e.preventDefault();
+  const u = userInput.value.trim(), p = passInput.value;
+  if (!u || !p){
+    loginError.textContent = "Please enter your username/email and password.";
+    loginError.classList.add("show");
+    loginForm.classList.remove("shake"); void loginForm.offsetWidth;
+    loginForm.classList.add("shake");
+    return;
+  }
+  loginError.classList.remove("show");
+
+  /* loading state on the button (uiverse.io spinner) */
+  loginBtn.disabled = true;
+  loginBtnText.innerHTML = '<span class="uiverse-loader sm"></span>&nbsp; Signing in...';
+
+  /* simulate auth request */
+  setTimeout(()=>{
+    if (rememberMe.checked){
+      localStorage.setItem("dashRemember","1");
+      localStorage.setItem("dashUser", u);
+    } else {
+      localStorage.removeItem("dashRemember");
+      localStorage.removeItem("dashUser");
+    }
+    sessionStorage.setItem("dashAuth","1");
+    enterDashboard();
+  }, 1400);
+});
+
+function enterDashboard(){
+  loginOverlay.classList.add("hide");
+  loadData(true);
+}
+function logout(){
+  sessionStorage.removeItem("dashAuth");
+  passInput.value = "";
+  loginBtn.disabled = false;
+  loginBtnText.textContent = "🔒 Sign In";
+  loginOverlay.classList.remove("hide");
+}
+
+/* password show / hide */
+document.getElementById("eyeBtn").addEventListener("click", ()=>{
+  const show = passInput.type === "password";
+  passInput.type = show ? "text" : "password";
+  document.getElementById("eyeOpen").style.display   = show ? "none" : "block";
+  document.getElementById("eyeClosed").style.display = show ? "block" : "none";
+});
+
+/* forgot password modal */
+const fpModal = document.getElementById("fpModal");
+document.getElementById("forgotLink").addEventListener("click", ()=>{
+  fpModal.classList.add("open");
+  document.getElementById("fpForm").style.display = "block";
+  document.getElementById("fpSent").style.display = "none";
+  document.getElementById("fpEmail").value = userInput.value.includes("@") ? userInput.value : "";
+});
+document.getElementById("fpCancel").addEventListener("click", ()=> fpModal.classList.remove("open"));
+fpModal.addEventListener("click", e=>{ if (e.target === fpModal) fpModal.classList.remove("open"); });
+document.getElementById("fpDone").addEventListener("click", ()=> fpModal.classList.remove("open"));
+document.getElementById("fpSend").addEventListener("click", ()=>{
+  const em = document.getElementById("fpEmail").value.trim();
+  if (!em || !em.includes("@")){
+    document.getElementById("fpEmail").style.borderColor = "var(--red)";
+    return;
+  }
+  document.getElementById("fpEmail").style.borderColor = "";
+  document.getElementById("fpForm").style.display = "none";
+  document.getElementById("fpSent").style.display = "block";
+  document.getElementById("fpSentMsg").textContent =
+    "A reset link was sent to " + em + " (demo — connect your email backend to send real mail).";
+});
+
+/* ── Boot sequence: preloader → login (or dashboard if already authed) ── */
+window.addEventListener("load", ()=>{
+  const authed = sessionStorage.getItem("dashAuth") === "1";
+  setTimeout(()=>{
+    document.getElementById("preloader").classList.add("hide");
+    if (authed){
+      loginOverlay.classList.add("hide");
+      loadData(true);
+    }
+  }, 1200);
+});
+
+setInterval(()=>{
+  if (sessionStorage.getItem("dashAuth") === "1") loadData(false);
+}, 30000); // auto-refresh every 30s
+</script>
+</body>
+</html>
