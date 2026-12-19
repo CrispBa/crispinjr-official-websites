@@ -1,0 +1,393 @@
+
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <title>DP Project 2026</title>
+   <link rel="icon" type="image/x-icon" href="tc4p5-logo.ico?v=2">
+	<link rel="icon" type="image/png" sizes="32x32" href="tc4p5-logo.ico">
+	<link rel="apple-touch-icon" href="tc4p5-logo.ico">
+        <link rel="stylesheet" href="tc4p5.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>.hidden{display:none!important}</style>
+</head>
+<body>
+   <div id="lockScreen" class="">
+    <div class="lock-container">
+      <div class="lock-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h2>DP Project 2026</h2>
+      <p>Enter PIN to access dashboard</p>
+      <input type="password" id="adminPassword" class="password-input" placeholder="••••" maxlength="10" autocomplete="off" inputmode="numeric">
+      <button class="unlock-btn" id="unlockBtn" onclick="unlockDashboard()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        Unlock
+      </button>
+      <div id="errorMsg" class="error-msg"></div>
+    </div>
+  </div>
+  <div id="optionsScreen" class="options-screen">
+           <div class="options-container">
+      <h2>Welcome Back</h2>
+      <p>Select a project to continue</p>
+      <div class="options-buttons">
+        <button class="option-btn dp-option" onclick="showDPProject()"></button>
+        <button class="option-btn xw-option" onclick="showXWorld()"></button>
+      </div>
+    </div>
+</div>
+  <div id="dashboard" class="hidden">
+    <button class="back-btn" onclick="goBackToOptions()" title="Back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+    </button>
+    <div class="container">
+      
+
+      <div class="slider-container">
+        <div class="slider-track">
+          <div class="slide">
+            <img src="tc4p51.png" alt="Tecno Camon 40 Pro 5G" onerror="this.src='https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=1200&amp;h=400&amp;fit=crop'">
+            <div class="slide-overlay"><div class="slide-text"></div></div>
+          </div>
+          <div class="slide">
+            <img src="tc4p52.png" alt="Tecno Camon 40 Pro 5G">
+            <div class="slide-overlay"><div class="slide-text"></div></div>
+          </div>
+          <div class="slide">
+                        <img src="tc4p53.png" alt="Tecno Camon 40 Pro 5G">
+            <div class="slide-overlay"><div class="slide-text"></div></div>
+          </div>
+                    <div class="slide">
+            <img src="tc4p54.png" alt="Tecno Camon 40 Pro 5G">
+            <div class="slide-overlay"><div class="slide-text"></div></div>
+          </div>
+          <div class="slide">
+            <img src="tc4p55.png" alt="Tecno Camon 40 Pro 5G">
+            <div class="slide-overlay"><div class="slide-text"></div></div>
+          </div>
+          <div class="slide">
+            <img src="tc4p56.png" alt="Tecno Camon 40 Pro 5G">
+            <div class="slide-overlay"><div class="slide-text"></div></div>
+          </div>
+          <div class="slide">
+            <img src="tc4p57.png" alt="Tecno Camon 40 Pro 5G">
+            <div class="slide-overlay"><div class="slide-text"></div></div>
+          </div>
+        </div>           
+     <div class="slider-dots">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div></div>
+      
+  <!-- HEADER -->
+<div class="header">
+  <div class="title-wrap">
+    <button class="refresh-btn hidden" id="refreshBtn" onclick="loadData()" title="Refresh Data">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+      </svg>
+    </button>
+    <h1>DP Project 2026</h1>
+  </div>
+  <p>Survey Earnings Tracker &amp; Target Monitor</p>
+</div>
+
+      <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <div>Loading DP Project 2026...</div>
+      </div>
+      
+      <!-- Error -->
+      <div id="errorBox" class="error-box hidden">
+        <div id="errorText">Connection failed</div>
+        <button onclick="loadData()">Retry</button>
+      </div>
+      
+      <!-- Dashboard Content -->
+      <div id="content" class="hidden">
+        
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+              </svg>
+              Current Price
+            </div>
+            <div class="value php" id="currentPHP">₱4,780</div>
+            <div class="sub" id="currentUSD">≈ $78.93</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              Target Price
+            </div>
+            <div class="value usd" id="targetUSD">$136.13512621679592</div>
+            <div class="sub" id="targetPHP">≈ ₱8,244</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+              Remaining
+            </div>
+            <div class="value danger" id="remainingUSD">$57.21</div>
+            <div class="sub" id="remainingPHP">₱3,464</div>
+          </div>
+<div class="stat-card">
+  <div class="label">
+    <img src="gcash.png" alt="GCash" class="brand-icon" onerror="this.style.display='none'">
+    Gcash Balance
+  </div>
+  <div class="value gcash" id="gcashPHP">₱203</div>
+  <div class="sub">Available</div>
+</div>
+<div class="stat-card">
+  <div class="label">
+    <img src="paypal.png" alt="PayPal" class="brand-icon" onerror="this.style.display='none'">
+    Paypal Balance
+  </div>
+  <div class="value paypal" id="paypalPHP">₱4,577</div>
+  <div class="sub">Available</div>
+</div>
+          <div class="stat-card">
+            <div class="label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+              Exchange Rate
+            </div>
+            <div class="value" style="color:#a78bfa" id="exchangeRate">₱60.56</div>
+            <div class="sub">USD → PHP</div>
+          </div>
+        </div>
+        
+        <!-- Progress -->
+        <div class="progress-section">
+          <div class="progress-header">
+            <h3>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <circle cx="12" cy="12" r="6"></circle>
+                <circle cx="12" cy="12" r="2"></circle>
+              </svg>
+              Progress to Target
+            </h3>
+            <div class="percent" id="progressPercent">58%</div>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBar" style="width: 58%;">58%</div>
+          </div>
+          <div class="progress-stats">
+            <span id="progressStart">₱4,780 earned</span>
+            <span id="progressEnd">₱8,244 goal</span>
+          </div>
+        </div>
+        
+        <!-- Chart -->
+        <div class="chart-section">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18"></path>
+              <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"></path>
+            </svg>
+            Earnings Trend
+          </h3>
+          <div class="chart-container">
+            <canvas id="earningsChart" width="484" height="400" style="display: block; box-sizing: border-box; height: 200px; width: 242px; padding: 0px; transform: scale(1.06);"></canvas>
+          </div>
+        </div>
+        
+               
+        <!-- Table -->
+       <div class="table-section">
+  <h3>
+    <span class="table-title">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+        <polyline points="10 9 9 9 8 9"></polyline>
+      </svg>
+      All Earnings Data (Click to Edit)
+    </span>
+    </h3>          <table>
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Date</th>
+                <th>AttaPoll</th>
+                <th>YouGov</th>
+                <th>Surveyon</th>
+                <th>X World</th>
+                <th>TopSurveys</th>
+<th><button class="add-row-btn-headersdp" onclick="insertNewRow()" title="Add New Row">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button><center><dp class="accs">Actions</dp></center></th>
+              </tr>
+            </thead>
+            <tbody class="dptable" id="dataTable"></tbody>
+<tr id="newRowTemp">
+    <td class="small" style="color:#60a5fa;font-weight:600">NEW</td>
+    <td><input type="text" class="edit-input" value="May 16, 2026" id="new_date" style="width:90px"></td>
+    <td>
+      <div style="display:flex;align-items:center;gap:4px">
+        <span class="peso-sign">₱</span>
+        <input type="number" class="edit-input" value="" id="new_attaPoll" placeholder="0" style="width:70px">
+      </div>
+    </td>
+    <td>
+      <div style="display:flex;align-items:center;gap:4px">
+        <span class="peso-sign">₱</span>
+        <input type="number" class="edit-input" value="" id="new_youGov" placeholder="0" style="width:70px">
+      </div>
+    </td>
+    <td>
+      <div style="display:flex;align-items:center;gap:4px">
+        <span class="peso-sign">₱</span>
+        <input type="number" class="edit-input" value="" id="new_surveyon" placeholder="0" style="width:70px">
+      </div>
+    </td>
+    <td>
+      <div style="display:flex;align-items:center;gap:4px">
+        <span class="peso-sign">₱</span>
+        <input type="number" class="edit-input" value="" id="new_xWorld" placeholder="0" style="width:70px">
+      </div>
+    </td>
+    <td>
+      <div style="display:flex;align-items:center;gap:4px">
+        <span class="peso-sign">₱</span>
+        <input type="number" class="edit-input" value="" id="new_topSurveys" placeholder="0" style="width:70px">
+      </div>
+    </td>
+    <td>
+      <div class="dpsnr">
+        <button onclick="saveNewRow()" class="save-icon-btndp" title="Save">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+        <button onclick="cancelNewRow()" class="cancel-icon-btndp" title="Cancel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </td>
+  </tr>          </table>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+  
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+  <!-- X WORLD DASHBOARD -->
+  <div id="xworld-dashboard" class="hidden">
+    <button class="back-btn" onclick="goBackToOptions()" title="Back to Menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+    </button>
+    <div class="container">
+      <div class="header">
+        <div class="title-wrap">
+          <button class="refresh-btn" id="xw-refreshBtn" onclick="xwLoadData()" title="Refresh Data">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+          <h1>PS Console</h1>
+        </div>
+        <p>PS Console Fund Tracker &amp; Monitor</p>
+      </div>
+      <div id="xw-loading" class="loading hidden"><div class="spinner"></div><div>Loading PS Console...</div></div>
+      <div id="xw-errorBox" class="error-box hidden"><div id="xw-errorText">Connection failed</div><button onclick="xwLoadData()">Retry</button></div>
+      <div id="xw-content" class="hidden">
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>Current Balance</div>
+<div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:1.8rem;font-weight:800;color:#34d399;line-height:1;">$</span>
+      <div class="value php" id="xw-totalBuilds">1,652.09</div>
+    </div>
+    <div class="sub" id="xw-totalBuildsSub">≈ ₱13.03 | $0.21 </div>
+  </div>
+  <div class="stat-card">
+    <div class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>Target Cash</div><div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:1.8rem;font-weight:800;color:#34d399;line-height:1;">$</span>
+      <div class="value usd" id="xw-targetBuild">25</div>
+    </div>
+    <div class="sub" id="xw-targetBuildSub">≈ ₱1,604 needed</div>
+  </div>
+  <div class="stat-card">
+    <div class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>Remaining Cash</div>
+ <div class="value danger" id="xw-remainingBuilds">$25.00</div>
+    <div class="sub" id="xw-remainingBuildsSub">≈ ₱12,991.93</div>
+  </div>
+  
+
+  
+  <div class="stat-card">
+    <div class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>Exchange Rate</div>
+    <div class="value" style="color:#a78bfa" id="xw-exchangeRate">₱61.66<span class="live-dot"><span class="pulse"></span></span></div>
+    <div class="sub">USD → PHP</div>
+  </div>
+</div>      
+        <div class="progress-section">
+          <div class="progress-header"><h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>Progress to Target</h3><div class="percent" id="xw-progressPercent2">0.1%</div></div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="xw-progressBar" style="width: 0.1%;"></div></div>
+          <div class="progress-stats"><span id="xw-progressStart">1,652.09 builds</span><span id="xw-progressEnd">25 goal</span></div>
+        </div>
+        <div class="chart-section">
+          <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"></path></svg>Cash Trend</h3>
+          <div class="chart-container"><canvas id="xw-earningsChart" style="box-sizing: border-box; display: block; height: 200px; width: 308px;" width="616" height="400"></canvas></div>
+        </div>
+        <div class="table-section">
+                    <h3 style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="table-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>All PS Console Data (Click to Edit)</span>
+            <button class="add-row-btn-headersxw" onclick="xwInsertNewRow()" title="Add New Row" style="position:static;transform:none;padding:0;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+          </h3>
+          <table>
+            <thead><tr><th>Date</th><th>Balance</th><th>Actions</th></tr></thead>
+            <tbody id="xw-dataTable"><tr><td><input type="text" class="xw-date-input" value="May 14, 2026" id="xw_d_2_0"></td><td><input type="text" class="xw-builds-input" value="760" data-full="760" data-short="760" id="xw_d_2_1" title="760"></td><td><button onclick="xwSaveRow(2)" class="save-icon-btnxw" title="Save Changes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></button></td></tr><tr><td><input type="text" class="xw-date-input" value="May 14, 2026" id="xw_d_3_0"></td><td><input type="text" class="xw-builds-input" value="351.99000768639" data-full="351.99000768639" data-short="351.99.." id="xw_d_3_1" title="351.99000768639"></td><td><button onclick="xwSaveRow(3)" class="save-icon-btnxw" title="Save Changes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></button></td></tr><tr><td class="small">4</td><td><input type="text" class="xw-date-input" value="May 14, 2026" id="xw_d_4_0"></td><td><input type="text" class="xw-builds-input" value="539.1" data-full="539.1" data-short="539.1" id="xw_d_4_1" title="539.1"></td><td><button onclick="xwSaveRow(4)" class="save-icon-btnxw" title="Save Changes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></button></td></tr><tr><td class="small">5</td><td><input type="text" class="xw-date-input" value="May 14, 2026" id="xw_d_5_0"></td><td><input type="text" class="xw-builds-input" value="0" data-full="0" data-short="0" id="xw_d_5_1" title="0"></td><td><button onclick="xwSaveRow(5)" class="save-icon-btnxw" title="Save Changes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></button></td></tr><tr><td class="small">6</td><td><input type="text" class="xw-date-input" value="May 14, 2026" id="xw_d_6_0"></td><td><input type="text" class="xw-builds-input" value="0" data-full="0" data-short="0" id="xw_d_6_1" title="0"></td><td><button onclick="xwSaveRow(6)" class="save-icon-btnxw" title="Save Changes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></button></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+<footer class="site-footer">
+  <p>©2026 CrispinJr Cobelo</p>
+  <p>Developed by <span>CrispBa</span></p>
+</footer>
+<script src="tc4p5.js"></script>
+</body>
+</html>
