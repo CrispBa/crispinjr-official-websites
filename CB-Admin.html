@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=500">
+<meta name="viewport" content="width=460">
 <title>CB Admin · Active Users Dashboard</title>
 <style>
 @media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
@@ -753,7 +753,7 @@ loginForm.addEventListener("submit", async function(e){
 
   if (!SCRIPT_URL){
     loginBtn.disabled = false;
-    loginBtnText.textContent = "🔒 Sign In Securely";
+    loginBtnText.textContent = "Sign In";
     showError("Server URL is not set. Update SCRIPT_URL in this file.");
     return;
   }
@@ -773,13 +773,13 @@ loginForm.addEventListener("submit", async function(e){
       enterDashboard();
     } else {
       loginBtn.disabled = false;
-      loginBtnText.textContent = "🔒 Sign In Securely";
+      loginBtnText.textContent = "Sign In";
       showError("Invalid username/email or password.");
     }
   } catch(err){
     loginBtn.disabled = false;
-    loginBtnText.textContent = "🔒 Sign In Securely";
-    showError("Could not reach the server. Check your connection / Apps Script deployment.");
+    loginBtnText.textContent = "Sign In";
+    showError("Could not reach the server. Check your connection");
   }
 });
 
@@ -793,7 +793,7 @@ function logout(){
   document.body.classList.remove("authed");
   passInput.value = "";
   loginBtn.disabled = false;
-  loginBtnText.textContent = "🔒 Sign In Securely";
+  loginBtnText.textContent = "Sign In";
   loginOverlay.classList.remove("hide");
 }
 
