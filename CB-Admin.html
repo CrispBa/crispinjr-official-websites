@@ -710,7 +710,7 @@ async function loadData(first){
   const dot = document.getElementById("dot"),
         st  = document.getElementById("statusText");
   dot.classList.remove("err");
-  st.innerHTML = MINI_LOADER + "&nbsp; Loading...";
+  st.innerHTML = MINI_LOADER + "&nbsp; ";
   if (!first) showLoading();
   try {
     if (!SCRIPT_URL || SCRIPT_URL.indexOf("PASTE_YOUR") !== -1)
